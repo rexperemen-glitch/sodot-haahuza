@@ -159,7 +159,7 @@ button:focus-visible{outline:3px solid #ffcf5a;outline-offset:2px}
 
 <div class="ov show home" id="intro">
   <canvas class="hbg" id="hbg" aria-hidden="true"></canvas>
-  <div class="htop"><span class="chip" id="hcoins">🪙 0</span><span class="chip vip" id="vipl"></span><span style="flex:1"></span><button class="chip" id="hsnd" type="button" aria-label="Sound">🔊</button></div>
+  <div class="htop"><span class="chip" id="hcoins">🪙 0</span><span class="chip vip" id="vipl"></span><span style="flex:1"></span><button class="chip" id="gsign" type="button" style="display:none">Sign in with Google</button><button class="chip" id="hsnd" type="button" aria-label="Sound">🔊</button></div>
   <div class="hmain">
     <p class="hsub">Escape game · 1900</p>
     <h1 class="htitle">Secrets of the Mansion</h1>
@@ -2272,16 +2272,37 @@ $('hsnd').onclick=()=>{$('snd').click();$('hsnd').textContent=soundOn?'🔊':'�
 // ---------- player name + leaderboard ----------
 // LB backend: filled in when a shared server (Firebase) is connected. Until then the board shows only this player.
 const LB={ready:false,submit:null,top:null};
-function lbSubmit(){try{if(LB.ready&&st.name)LB.submit(st.name,st.score||0,st.rooms||0)}catch(e){}}
+function lbSubmit(){try{if(LB.ready&&st.name)LB.submit(st.name,st.score||0,st.rooms||0)}catch(e){}try{fbSave()}catch(e){}}
 const escH=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function nameUI(first){fromHome=true;openUI(`<h2>${first?'Welcome to the mansion!':'Change your name'}</h2><p class="txt">Choose a player name. It will appear on the leaderboard that everyone can see, so use a nickname, not your real name.</p>
   <input id="pname" type="text" maxlength="16" autocomplete="off" aria-label="Player name" value="${escH(st.name||'')}" style="font:700 20px Rubik,Arial;padding:10px;border-radius:10px;border:2px solid #8a6a3a;width:100%;max-width:320px;text-align:center;background:#fff8e6">
   <p id="pmsg" style="min-height:1.2em;color:#8a1f14;margin:6px 0"></p><button class="btn" id="pok" type="button">Save</button>${first?'':closeBtn}`,()=>{const go=()=>{const v=$('pname').value.trim().replace(/\s+/g,' ');if(v.length<2){$('pmsg').textContent='At least 2 letters, please.';return}st.name=v;lbSubmit();closeUI()};$('pok').onclick=go;$('pname').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();go()}};setTimeout(()=>$('pname').focus(),50)})}
 async function lbUI(){fromHome=true;const me=st.score||0;
-  openUI(`<h2>🏆 Leaderboard</h2><p class="txt">Player: <b>${escH(st.name||'?')}</b> · Score: <b>${me}</b> · Rooms solved: <b>${st.rooms||0}</b></p><p style="font-size:14px">Each room you solve gives 100 points, up to 100 more for speed, and 50 more with no hints, no mistakes and no buying.</p><div id="lbl" class="txt">${LB.ready?'Loading…':'The online leaderboard is not connected yet. Soon you will see here every player, and how much better you are than everyone else.'}</div><div style="margin-top:10px"><button class="btn alt" id="lbname" type="button">Change name</button>${closeBtn}</div>`,()=>{$('lbname').onclick=()=>nameUI(false)});
+  openUI(`<h2>🏆 Leaderboard</h2><p class="txt">Player: <b>${escH(st.name||'?')}</b> · Score: <b>${me}</b> · Rooms solved: <b>${st.rooms||0}</b></p><p style="font-size:14px">Each room you solve gives 100 points, up to 100 more for speed, and 50 more with no hints, no mistakes and no buying.</p><div id="lbl" class="txt">${LB.ready?'Loading…':'The online leaderboard is not connected yet. Soon you will see here every player, and how much better you are than everyone else.'+''}</div><div style="margin-top:10px"><button class="btn alt" id="lbname" type="button">Change name</button>${closeBtn}</div>`,()=>{$('lbname').onclick=()=>nameUI(false)});
   if(!LB.ready)return;try{const rows=await LB.top();if(!$('lbl'))return;const all=rows.length,below=rows.filter(r=>r.score<me).length,pct=all>1?Math.round(below/(all-1)*100):100;
     $('lbl').innerHTML=`<p><b>You are better than ${Math.min(100,pct)}% of the players.</b></p><table class="rtab"><tr><th>#</th><th>Player</th><th>Score</th><th>Rooms</th></tr>${rows.slice(0,20).map((r,i)=>`<tr${r.name===st.name?' style="font-weight:800"':''}><td>${i+1}</td><td>${escH(r.name)}</td><td>${r.score|0}</td><td>${r.rooms|0}</td></tr>`).join('')}</table>`}catch(e){if($('lbl'))$('lbl').textContent='Could not load the leaderboard right now.'}}
 $('lbg').onclick=()=>{initAudio();lbUI()};
+// ---------- online: Google sign-in, cloud save, shared leaderboard (Firebase) ----------
+// Paste the Firebase web config here to switch everything on. While it is null the game works offline only.
+const FB_CONFIG=null;
+let FBU=null,FBDB=null;
+function loadJS(u){return new Promise((ok,no)=>{const sc=document.createElement('script');sc.src=u;sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)})}
+async function fbInit(){if(!FB_CONFIG)return;const V='https://www.gstatic.com/firebasejs/10.12.2/';
+  try{await loadJS(V+'firebase-app-compat.js');await loadJS(V+'firebase-auth-compat.js');await loadJS(V+'firebase-firestore-compat.js')}catch(e){return}
+  firebase.initializeApp(FB_CONFIG);FBDB=firebase.firestore();const gb=$('gsign');gb.style.display='';
+  LB.ready=true;
+  LB.submit=(name,score,rooms)=>{if(!FBU)return;FBDB.collection('scores').doc(FBU.uid).set({name:String(name).slice(0,16),score:score|0,rooms:rooms|0,at:Date.now()}).catch(()=>{})};
+  LB.top=async()=>{const q=await FBDB.collection('scores').orderBy('score','desc').limit(500).get();return q.docs.map(d=>d.data())};
+  gb.onclick=async()=>{if(FBU){if(gb.dataset.sure){await firebase.auth().signOut();delete gb.dataset.sure;return}gb.dataset.sure=1;gb.textContent='Sign out?';setTimeout(()=>{delete gb.dataset.sure;fbLabel()},3000);return}
+    try{await firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider())}catch(e){toast('Sign-in did not work. Try again.')}};
+  firebase.auth().onAuthStateChanged(async u=>{FBU=u;fbLabel();if(!u)return;
+    try{const d=await FBDB.collection('saves').doc(u.uid).get();const cloud=d.exists&&d.data().st?JSON.parse(d.data().st):null;
+      if(cloud&&cloud.v===6&&st.phase!=='play'&&((cloud.score||0)>(st.score||0)||((cloud.score||0)===(st.score||0)&&(cloud.savedAt||0)>(st.savedAt||0))||!hasProgress())){st=cloud;LV=st.level||1;st.phase='intro';setup();menuLabels();toast('Your progress was loaded from your Google account.')}
+      else fbSave()}catch(e){}
+    lbSubmit()})}
+function fbLabel(){const gb=$('gsign');if(!gb)return;gb.textContent=FBU?'👤 '+(FBU.displayName||'Signed in').split(' ')[0]+' · sign out':'Sign in with Google'}
+let fbLast=0;function fbSave(){if(!FBU||!FBDB||!st||st.phase==='boom')return;st.savedAt=Date.now();fbLast=st.savedAt;FBDB.collection('saves').doc(FBU.uid).set({st:JSON.stringify(st),at:st.savedAt}).catch(()=>{})}
+setInterval(()=>{if(FBU&&Date.now()-fbLast>20000)fbSave()},5000);
 // ---------- HUD ----------
 function hud(){$('room').textContent=`Level ${st.level||1}/5 · Room ${st.room%3+1}/3 · ${ROOMS[st.room]}`;$('shopb').textContent=`🪙 ${st.inf?'∞':(st.pts||0)} · Shop`;
   $('bar').innerHTML=st.inv.map((id,i)=>`<button type="button" class="slot${st.sel===id?' sel':''}" data-id="${id}" title="${ITEMS[id].n}" aria-label="${ITEMS[id].n}"><img src="${icon(id)}" alt="" width="40" height="40"><i>${i+1}</i></button>`).join('')+`<button type="button" class="slot bagb" data-bag="1" aria-label="Open the bag" title="The bag (I key)">Bag</button>`;
@@ -2424,7 +2445,7 @@ function start(data){
   if(ok){st=data;LV=st.level||1;if(st.room<(LBASE[LV]||0)&&st.phase!=='won'){const k=keepK();st=newGame(LV);Object.assign(st,START[st.room],k)}}else{st=newGame(1);Object.assign(st,START[0])}
   if(st.phase==='won'){setup();win();return}
   if(st.phase==='trans'&&st.f['door'+st.room]&&st.room%3<2){st.room++;Object.assign(st,START[st.room])}
-  vipTick();const wb=st.phase==='boom';st.phase='intro';setup();if(wb){resetRoom();st.phase='intro'}menuLabels();if(!st.name)setTimeout(()=>nameUI(true),300);
+  vipTick();const wb=st.phase==='boom';st.phase='intro';setup();if(wb){resetRoom();st.phase='intro'}menuLabels();if(!st.name)setTimeout(()=>nameUI(true),300);if(!window.__fbStarted){window.__fbStarted=1;fbInit()}
 }
 window.claude?.hot?.snapshot?.(()=>st);
 const boot=d=>{Promise.all([document.fonts?document.fonts.ready.catch(()=>0):0,loadTex()]).then(()=>start(d),()=>start(d))};
