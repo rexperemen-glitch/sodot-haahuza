@@ -2741,7 +2741,10 @@ addEventListener('resize',resize);resize();
 
 // ---------- boot ----------
 function setup(){buildRoom();hud();updateHeld()}
-$('go').onclick=()=>{initAudio();if(ac&&ac.state==='suspended')ac.resume();$('intro').classList.remove('show');if(!isTouch)lockMouse();startCine(()=>{toast(st.f&&Object.keys(st.f).length?'Welcome back to '+ROOMS[st.room].replace(/^The /,'the ')+'.':'The door slams shut behind you…')})};
+function goFull(){if(isTouch)return;try{const el=document.documentElement;if(!document.fullscreenElement&&el.requestFullscreen){const pr=el.requestFullscreen({navigationUI:'hide'});if(pr&&pr.then)pr.then(()=>{try{if(navigator.keyboard&&navigator.keyboard.lock)navigator.keyboard.lock(['KeyW','KeyA','KeyS','KeyD','KeyQ','KeyR','KeyE','KeyF','KeyT','KeyN','Tab','Escape']).catch(()=>{})}catch(_){}}).catch(()=>{})}}catch(_){}}
+addEventListener('beforeunload',e=>{if(st&&['play','ui','cine'].includes(st.phase)){e.preventDefault();e.returnValue='';return ''}});
+addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&st&&st.phase!=='intro'&&['KeyW','KeyS','KeyD','KeyR','KeyQ','KeyF','KeyE','KeyA'].includes(e.code))e.preventDefault()},true);
+$('go').onclick=()=>{goFull();initAudio();if(ac&&ac.state==='suspended')ac.resume();$('intro').classList.remove('show');if(!isTouch)lockMouse();startCine(()=>{toast(st.f&&Object.keys(st.f).length?'Welcome back to '+ROOMS[st.room].replace(/^The /,'the ')+'.':'The door slams shut behind you…')})};
 $('newg').onclick=()=>{const b=$('newg');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Sure? Progress will be lost (points stay)';return}const k=keepK();st=newGame(st.level||1);Object.assign(st,START[st.room],k);setup();menuLabels();$('go').click()};
 $('worldsg').onclick=()=>{initAudio();worldsUI()};
 $('shopg').onclick=()=>{initAudio();fromHome=true;shopUI()};
