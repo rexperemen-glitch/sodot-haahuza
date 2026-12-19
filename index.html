@@ -364,26 +364,26 @@ const DOCS={
   plate:()=>{const c=P().clock,e=c.tz>0;return `<p class="txt"><b>Brass plate on the great clock</b><br><br>This clock stopped the moment I arrived in this town. I left by train at <b>${c.dh}:${pad2(c.dm)}</b> local time. The journey took <b>${c.lh} hours and ${c.lm} minutes</b>, and on the way we crossed <b>${Math.abs(c.tz)===1?'one time zone':Math.abs(c.tz)+' time zones'} ${e?'east':'west'}</b>. In every time zone I moved my watch one hour ${e?'forward':'back'}.<br><br>Set the clock to the local time when I arrived. (The clock shows only 12 hours.)</p>`},
   machine:()=>{const g=P().gears;return `<p class="txt"><b>The hand machine</b><br>The crank turns a gear with 24 teeth, clockwise. From that gear four axles stand in a row. The hand sits on the last gear in the row, and you reach it only through at least three gears.<br><br>Each gear turns its neighbour the opposite way. A gear with fewer teeth turns faster: if a 24-tooth gear turns an 8-tooth gear, the small one turns 3 times.<br><br><b>The task: for every turn of the crank, the hand must turn ${RATIO[g.T]} ${g.cw?'clockwise':'counterclockwise'}.</b></p>`},
   board:()=>{const T=P().trains;return `<table class="rtab"><tr><th>Time</th><th>Destination</th><th>Platform</th><th>Train</th></tr>${T.tr.map(o=>`<tr><td>${hm(o.m)}</td><td>${o.d}</td><td>${o.p}</td><td>${o.n}</td></tr>`).join('')}</table>`},
-  station:()=>`<p class="txt"><b>A letter from the stationmaster</b><br><br>A passenger left his suitcase on the luggage cart, and inside it is the key to the locker where I locked the exit key. Every suitcase on the cart is tagged <b>with the number of the train</b> it was supposed to board. I forgot the number, but I remember this about his train:</p>${ul(P().trains.clues)}<p class="txt"><b>Careful: the other suitcases hold dangerous parcels. The wrong suitcase will blow up the station.</b></p>`,
-  claim:()=>`<p class="txt"><b>Locker receipt</b><br><br>The locker number is not written on the key, for safety. To find it, take the data of the passenger’s train from the departures board:<br><br><b>Locker number = ${P().trains.ltxt}.</b><br><br>(Trying the wrong locker wastes time.)</p>`,
+  station:()=>`<p class="txt"><b>A letter from the stationmaster</b><br><br>A passenger left his suitcase on the luggage cart, the one with the brass picture-lock on its lid. Inside it is the key to the locker where I locked the exit key. The lock is a little sliding puzzle: slide the pieces until the picture of the express train is whole again, and the lid springs open.</p>`,
+  claim:()=>`<p class="txt"><b>Locker receipt</b><br><br>The locker number is not written on the key, for safety. To find it, take the data of the passenger’s train from the departures board.<br><br>Passenger’s ticket: <b>the ${hm(P().trains.tr[P().trains.tg].m)} train to ${P().trains.tr[P().trains.tg].d}</b>.<br><br><b>Locker number = ${P().trains.ltxt}.</b><br><br>(Trying the wrong locker wastes time.)</p>`,
   morse:()=>{const Tl=P().tele;return `<p class="txt">Morse code for digits. Each digit is five signs.</p><div class="tape" dir="ltr" style="flex-direction:column;align-items:stretch">${MORSE.map((m,d)=>`<div style="display:flex;gap:16px;align-items:center"><b style="width:24px">${d}</b>${Tl.partial&&d>=5?'<span style="opacity:.6">(torn)</span>':`<span class="mc">${m.split('').map(c=>c==='.'?'<i class="dot"></i>':'<i class="dash"></i>').join('')}</span>`}</div>`).join('')}</div>${Tl.partial?'<p class="txt">The bottom half of the chart is torn. But the code has a pattern…</p>':''}`},
-  operator:()=>`<p class="txt"><b>The telegraphist’s note</b><br><br>The machine’s battery ran out. There are five battery cells on the shelf, and only one is charged. The others are leaking, and if you move one of them it will explode. The charged cell:</p>${ul(P().tele.cells.clues)}<p class="txt">“Left” and “right” are as you face the shelf.<br><br>One more thing: the old machine prints every message <b>from the end to the beginning</b>. The last message I received is the filing cabinet code.</p>`,
-  captain:()=>`<p class="txt"><b>The captain’s log</b><br><br>I put the secret sea chart inside one of the bottles on the shelf. All the other bottles hold gunpowder with a fuse, and whoever opens one will blow the ship to the sky. The bottle with the chart:</p>${ul(P().bottles.clues)}<p class="txt">“Left” and “right” are as you face the shelf.</p>`,
+  operator:()=>`<p class="txt"><b>The telegraphist’s note</b><br><br>Someone scrambled the wires in the junction box on the wall, so the telegraph has no power. Turn the wire pieces until the current flows all the way from the batteries (🔋) to the telegraph (📟).<br><br>One more thing: the old machine prints every message <b>from the end to the beginning</b>. The last message I received is the filing cabinet code.</p>`,
+  captain:()=>`<p class="txt"><b>The captain’s log</b><br><br>I locked the secret sea chart in the bottle rack. The lock takes a word of four letters, and I never write it down. I hoist it every evening instead, on the signal line above my bunk. Any sailor can read it with the flag chart. Read the flags from left to right.</p>`,
   navlog:()=>{const N=P().nav;return `<p class="txt"><b>Navigation orders</b><br><br>Start from the ship drawn on the chart and sail in order. Each step is one square (diagonally: one square diagonally). Every leg ends on an island, and the digit on the island is the next digit of the sea chest code.</p><ol>${N.legs.map(l=>`<li>${l.n===1?'one step':l.n+' steps'} ${NAVD[l.d][0]}</li>`).join('')}</ol><p class="txt"><b>And do not forget:</b> the directions follow the compass rose on the chart.</p>`},
   recipe:()=>`<p class="txt"><b>The recipe book: invisible ink potion</b><br><br>Throw three ingredients into the cauldron, one after another. I wrote them here, but not in order:</p>${ul(P().alch.lines)}<p class="txt">The jars only have symbols on them. <b>A wrong ingredient, or a wrong order, blows up the lab.</b></p>`,
   atlas:()=>{const S=P().sky;return `<table class="rtab"><tr><th>Constellation</th><th>Season</th><th>Stars</th><th>Direction</th><th>Altitude</th></tr>${S.cs.map(c=>`<tr><td>${c.n}</td><td>${SEAS[c.se]}</td><td>${c.s}</td><td>${DIR8[c.d]}</td><td>${ALTS[c.a]}°</td></tr>`).join('')}</table>`},
   astro:()=>`<p class="txt"><b>The astronomer’s note</b><br><br>Last night I saw something very rare in the telescope: four planets in one line, inside a constellation. I locked their order in the drawer of the orrery. I forgot the name of the constellation, but I remember:</p>${ul(P().sky.clues)}<p class="txt">The atlas on the stand says where each constellation is in the sky.</p>`,
-  canopic:()=>`<p class="txt"><b>Papyrus scroll</b> (museum translation)<br><br>The priest’s treasures were kept in the five jars. Only one jar hides the golden scarab that opens the sarcophagus. Whoever opens another jar will wake the curse. The right jar:</p>${ul(P().canopic.clues)}<p class="txt">“Left” and “right” are as you face the jars.</p>`,
+  canopic:()=>`<p class="txt"><b>Papyrus scroll</b> (museum translation)<br><br>The golden scarab that opens the sarcophagus sleeps behind the stone rings on the wall. Set the sacred signs under the red mark: ${(P().canopic.rings||{tgt:[]}).tgt.map((t,i)=>['the outer ring','the middle ring','the inner ring','the core'][i]+' shows '+RSYM[t]).join(', ')}.<br><br>But beware: the rings are joined by hidden gears. Turning one ring also turns the ring inside it, the other way.</p>`,
   guard:()=>`<p class="txt"><b>A letter from the guard</b><br><br>One of the nine gold bars on the table is fake. It looks exactly like the others, but it is <b>a little lighter</b>. I hid the knob of the vault dial inside it.<br><br>You can find it with the balance, in only two weighings. If you accuse a real bar, the alarm will go off.</p>`,
   ledger:()=>{const V=P().vault;return `<table class="rtab"><tr><th>Action</th><th>Amount</th></tr><tr><td>Opening balance of the vault</td><td>${V.start}</td></tr>${V.lines.map(l=>`<tr style="${l.cx?'text-decoration:line-through;opacity:.6':''}"><td>${l.dep?'Deposit':'Withdrawal'}${l.cx?' (cancelled)':''}</td><td>${l.amt}</td></tr>`).join('')}</table><p class="txt">“The vault code is the balance at the end of the day.”</p>`},
-  librarian:()=>`<p class="txt"><b>A letter from the librarian</b><br><br>I hid the cipher inside one of the six old books on the stand. The other books are traps. The right book:</p>${ul(P().lib.clues)}<p class="txt">“Left” and “right” are as you face the stand.</p>`,
-  cipher:()=>`<p class="txt"><b>A card inside the book</b><br><br>${P().lib.trip.map(t=>t.join(' - ')).join('<br>')}<br><br>Shelf, book, letter. That is how you open the drawer.</p>`,
+  librarian:()=>{const RB=P().lib.rb||{t:[],ord:[]};return `<p class="txt"><b>A letter from the librarian</b><br><br>My cipher card is hidden in a secret drawer in the book stand. To open it, pull the books out one by one, in the order of my riddles. Pull a wrong book and they all slide back.</p><ol class="txt">${RB.ord.map(i=>'<li><i>'+RIDDLES[RB.t[i]][1]+'</i></li>').join('')}</ol>`},
+  cipher:()=>`<p class="txt"><b>A card inside the book</b><br><br>${P().lib.trip.map(t=>t.join(' - ')).join('<br>')}<br><br>Shelf, book, letter. That is how you open the desk drawer.</p>`,
   shelf:()=>{const L=P().lib;return `<table class="rtab">${[0,1,2,3].map(sh=>`<tr><th>Shelf ${sh+1}</th>${[0,1,2,3,4,5].map(b=>`<td style="font-family:'Frank Ruhl Libre',serif;font-size:16px"><small>${b+1}.</small> ${L.titles[sh*6+b]}</td>`).join('')}</tr>`).join('')}</table>`},
-  dresser:()=>`<p class="txt"><b>The dresser’s note</b><br><br>I hid the lighting panel handles in one of the makeup table drawers, so nobody plays with the lights. The other drawers hold fireworks for the show, so do not open them! The right drawer:</p>${ul(P().drawers.clues)}<p class="txt">“Left” and “above” are as you face the table.</p>`,
+  dresser:()=>`<p class="txt"><b>The dresser’s note</b><br><br>I locked the lighting panel handles in the makeup table, so nobody plays with the lights. The drawer lock is wired to the bulbs around the mirror. Only someone with a good memory can open it: watch the bulbs light up, then press them in the same order. Every round, one more bulb is added.</p>`,
   script:()=>{const SG=P().stage;return `<p class="txt"><b>The script, lighting cues</b><br><br>${SG.names.map((n,i)=>`Act ${i+1}, “${n}”: the stage is <b>${MIXN[SG.scenes[i]]}</b>.`).join('<br>')}<br><br>If the colour is wrong, the audience whistles and you start over. After the last act, the curtain opens.</p>`},
   electric:()=>`<p class="txt"><b>The electrician’s book</b> (most of the page is torn)<br><br>…Light is not paint! When you mix lights, they add up:<br>Red plus blue gives <b>magenta</b>.<br>All three spotlights together give <b>white</b>.<br>…[the page is torn]…<br><br>Each spotlight has coloured glass, and a symbol hangs on it. The same symbol is on its switch on the panel.</p>`,
-  foreman:()=>`<p class="txt"><b>The foreman’s note</b><br><br>The main valve wheel is in one of the crates by the wall. All the other crates hold dynamite, so do not open them for nothing! The right crate:</p>${ul(P().crates.clues)}<p class="txt">“Left” and “right” are as you face the crates.<br><br>Once the wheel is in place: for the lift to come down, all pressure gauges must be on green. The plan hangs by the door.</p>`,
-  owner:()=>`<p class="txt"><b>A letter from the owner of the mansion</b><br><br>You made it this far? Very good. The prism hides behind one of the paintings. Behind all the others a bomb is waiting. The right painting:</p>${ul(P().paint.clues)}<p class="txt">The left and right walls are as you stand at the entrance looking toward the window. On each wall, the paintings are counted from the window.<br><br>Put the prism on the marble pillar, then aim the mirrors so the beam reaches the crystal.</p>`,
+  foreman:()=>{const J=P().crates.jug||{a:3,b:5,tg:4};return `<p class="txt"><b>The foreman’s note</b><br><br>The main valve wheel is nailed inside one of the crates. Its lid is tied to the counterweight hook by the water barrel. Hang a bucket with exactly <b>${J.tg} litres</b> on the hook, and the weight will pull the lid off. The buckets hold ${J.a} and ${J.b} litres and have no marks, so you will have to think.<br><br>Once the wheel is in place: for the lift to come down, all pressure gauges must be on green. The plan hangs by the door.</p>`},
+  owner:()=>`<p class="txt"><b>A letter from the owner of the mansion</b><br><br>You made it this far? Very good. The prism is behind my favourite painting, by the window wall. Someone painted over it, and the lock only opens for one who finds every change. Luckily the old mirror beside it still remembers the painting as it was, though mirrors always show things the wrong way round.<br><br>Put the prism on the marble pillar, then aim the mirrors so the beam reaches the crystal.</p>`,
   darkroom:()=>{const Dk=P().dark,n=Dk.trays.length;return `<p class="txt"><b>Developing instructions</b><br><br>Dip the photo plate in the trays in this order: <b>${ROLE.slice(0,n).map(lc_).join(', ')}</b>. The wrong order, and the chemicals catch fire.<br><br>My assistant forgot to label the trays. He only wrote:</p>${ul(Dk.clues)}<p class="txt">“Left” and “right” are as you face the table.<br><br><b>Note:</b> The old camera takes mirrored pictures, like in a mirror. The safe code is the time in the picture, in four digits (for example 7:15 is 0715).</p>`}
 };
 
@@ -1483,9 +1483,10 @@ function room4(){W=7;D=6;const p=P(),f=st.f,T=p.trains;
   T.order.forEach((ti,k)=>{const [x,y,z,w,h,d,col]=SC[k];const s=suitcase(cart,x,y,z,w,h,d,col,String(T.tr[ti].n),rnd(-0.15,0.15));
     const claimP=()=>paperOn(s.g,0,h*0.62+0.005,0.02,'Receipt inside the suitcase',()=>{note('Locker receipt',DOCS.claim(),'side');zoomOn(s.g,0.8,true)});
     if(f.case&&ti===T.tg){s.lid.rotation.x=-1.2;claimP();return}if(f['sc'+k]){s.g.visible=false;return}
-    reg(s.g,'Suitcase (E to open)',()=>{if(ti===T.tg){f.case=1;tween(s.lid.rotation,'x',-1.2,1.5);tone(300,500,0.3,0.06,'triangle');inter=inter.filter(o=>{let q=o;while(q){if(q===s.g)return false;q=q.parent}return true});
-        setTimeout(()=>{claimP();reveal('lockkey',s.g,-0.1,h*0.62+0.015,0.05,'Inside the suitcase: a folded receipt and a small locker key.')},600)}
-      else{f['sc'+k]=1;st.wrong++;liftAway(s.g);toast('Tick… tick… something is ticking inside the suitcase!');if(ac&&soundOn)for(let q=0;q<4;q++)setTimeout(()=>tone(1800,1700,0.04,0.08,'square'),q*300);setTimeout(explode,1400)}})});
+    if(ti===T.tg){const pl=bx(0.12,0.012,0.09,M.brass,0.05,h*0.62+0.012,0,s.g);for(let a=0;a<3;a++)for(let c=0;c<3;c++)bx(0.034,0.004,0.024,M.woodD,0.016+c*0.036,h*0.62+0.02,-0.03+a*0.03,s.g)}
+    reg(s.g,ti===T.tg?'Suitcase with a picture-lock':'Suitcase',()=>{if(ti!==T.tg)return toast('An ordinary suitcase full of clothes. Not the one.');
+      slideUI('The picture-lock','Slide the pieces into the empty space until the picture of the express train is whole. The numbers show the right order.',3,slideImg('train'),()=>{f.case=1;tween(s.lid.rotation,'x',-1.2,1.5);tone(300,500,0.3,0.06,'triangle');inter=inter.filter(o=>{let q=o;while(q){if(q===s.g)return false;q=q.parent}return true});
+        setTimeout(()=>{claimP();reveal('lockkey',s.g,-0.1,h*0.62+0.015,0.05,'The lid springs open! Inside: a folded receipt and a small locker key.')},600)},60+20*LV)})});
   solid(cart);
   if(f.case&&!f.rev_lockkey){}
   const lw=lockerWall('E',2.6);lw.doors.forEach(({pv,n})=>{if(f.locker&&n===T.lk){pv.rotation.y=-1.6;return}
@@ -1498,13 +1499,15 @@ function room5(){W=6;D=6;const p=P(),f=st.f,Tl=p.tele;
   shell({walls:{all:'damask'},floor:'wood',ceil:'wood'},['N',4.8]);
   hangLight(3,3,2.55,0xffd8a8,1.3,true,0x1a2a1a);
   const d=desk('N',2.0);const tg=telegraph(d.g,0.15,0.79,0.05);if(f.cellIn){const c=itemMesh('cell');c.position.set(-0.5,0.79,-0.15);d.g.add(c)}
-  reg(d.g,'Telegraph machine',()=>{if(!f.cellIn)return look3(d.g,'Telegraph machine','<p class="txt">A telegraph machine with a tapping key and a roll of paper tape. <b>It has no power.</b> On the side there is a place for a battery cell.</p>',1.2,true);teleUI(tg)},{cell:()=>{take('cell');f.cellIn=1;const c=itemMesh('cell');c.position.set(-0.5,0.79,-0.15);d.g.add(c);tone(1200,800,0.15,0.06,'square');toast('The light turns on. There is power! The machine starts ticking…');setTimeout(()=>teleUI(tg),900)}});
+  reg(d.g,'Telegraph machine',()=>{if(!f.cellIn)return look3(d.g,'Telegraph machine','<p class="txt">A telegraph machine with a tapping key and a roll of paper tape. <b>It has no power.</b> Its wires lead to the junction box on the wall.</p>',1.2,true);teleUI(tg)},{cell:()=>{take('cell');f.cellIn=1;const c=itemMesh('cell');c.position.set(-0.5,0.79,-0.15);d.g.add(c);tone(1200,800,0.15,0.06,'square');toast('The light turns on. There is power! The machine starts ticking…');setTimeout(()=>teleUI(tg),900)}});
   const mc=wallGrp('N',4.0,1.7,0.012);const mt=add(new THREE.Mesh(curlPlane(0.5,0.62,0.02),lam({map:own(morseTex(Tl.partial)),side:THREE.DoubleSide,roughness:.85})),mc);for(const [x,y] of [[-0.22,0.28],[0.22,0.28]])pin(mc,x,y,0.01);
   reg(mc,'Morse code chart',()=>look3(mc,'Morse code chart',DOCS.morse(),0.9));
   const nw=wallGrp('W',1.6,1.6,0.012);const np=add(new THREE.Mesh(new THREE.PlaneGeometry(0.3,0.38),M.paper),nw);np.rotation.z=-0.04;pin(nw,0,0.17,0.01);reg(nw,'The telegraphist’s note',()=>look3(nw,'The telegraphist’s note',DOCS.operator(),0.8));
-  const js=jarShelf('W',3.8);js.jars.forEach((jg,i)=>{if(f['jar'+i]||(f.rev_cell&&i===Tl.cells.tg)||(f.got_cell&&i===Tl.cells.tg)){jg.visible=false;return}
-    reg(jg,'Battery cell (E to choose)',()=>{if(i===Tl.cells.tg){f.rev_cell=1;jg.visible=false;inter=inter.filter(o=>{let q=o;while(q){if(q===jg)return false;q=q.parent}return true});give('cell','You took the right battery cell.');return}
-      f['jar'+i]=1;st.wrong++;toast('Sparks! The liquid bubbles and boils…');tone(2000,300,0.6,0.08,'sawtooth');if(ac&&soundOn)for(let q=0;q<5;q++)setTimeout(()=>tone(2400,2000,0.04,0.06,'square'),q*220);setTimeout(explode,1300)})});
+  const js=jarShelf('W',3.8);js.jars.forEach(jg=>reg(jg,'Battery cell',()=>toast('A glass battery cell, wired to the junction box on the wall.')));
+  const jb=wallGrp('S',3.0,1.35,0.02);rb(0.5,0.5,0.1,0.01,lam({color:0x3a4a3a,metalness:.6,roughness:.45,envMapIntensity:.5}),0,0,0.05,jb);for(let a=0;a<4;a++)for(let c=0;c<4;c++)cyl(0.022,0.022,0.012,M.brass,-0.15+c*0.1,-0.15+a*0.1,0.105,jb,16).rotation.x=Math.PI/2;
+  for(const x of [-0.3,0.3]){const w_=cyl(0.008,0.008,1.0,lam({color:0x6a2a10,roughness:.6}),x,0.7,0.03,jb)}
+  if(!Tl.wire)Tl.wire=genWire(4+Math.min(2,LV-1));
+  reg(jb,'Junction box',()=>{if(f.cellIn)return toast('The current flows. The telegraph has power.');wireUI('The junction box','Click a piece to turn it. Connect the batteries (🔋) to the telegraph (📟) with one unbroken wire.',Tl.wire,()=>{f.cellIn=1;tone(1200,800,0.15,0.06,'square');toast('The light turns on. There is power! The machine starts ticking…');setTimeout(()=>teleUI(tg),900)})});
   const fc=filingCabinet('E',2.6);if(f.drawer)fc.drw[0].position.z=0.95;
   reg(fc.g,'Filing cabinet',()=>{if(f.drawer)return toast('The top drawer is open.');lockUI('Filing cabinet','The top drawer has a four-wheel lock.',4,Tl.code,()=>{f.drawer=1;tween(fc.drw[0].position,'z',0.95,0.8);setTimeout(()=>reveal('silverkey',fc.g,0,1.2,0.85,'The drawer opens. Among the forms lies a silver key.'),700)})});
   for(const z of [1.0,5.0]){const w_=cyl(0.006,0.006,W,lam({color:0x6a2a10,roughness:.6}),W/2,2.6,z);w_.rotation.z=Math.PI/2}
@@ -1535,13 +1538,12 @@ function darkUI(){const Dk=P().dark,n=Dk.trays.length,pick=[];const pos=n===4?['
     $('dclr').onclick=()=>{pick.length=0;draw()}},'wide')}
 function hintList2(K){const f=st.f,p=P(),hold='To use an item: press its number or scroll until it is in your hand, look at the spot and press E.';
   if(K===3){const T=p.trains,o=T.tr[T.tg];
-    if(!f.case)return ['Read the letter on the ticket office counter and the departures board. The letter describes one train.','Each suitcase on the cart is tagged with a train number. Find the right train on the board, then the suitcase with its number.',`The right train is the one to ${o.d} at ${hm(o.m)}. Its number: ${o.n}.`];
+    if(!f.case)return ['Read the letter on the ticket office counter. It tells you which suitcase to open.','The suitcase with the brass plate on its lid has a sliding picture-lock. Press E on it and slide the pieces.','Solve it row by row: first put 1, 2, 3 in the top row, then 4 and 7 in the left column, and the last few pieces fall into place.'];
     if(!f.got_lockkey)return ['There is a small key in the open suitcase. Pick it up with left click, and read the receipt too.'];
-    if(!f.locker)return ['The receipt says how to work out the locker number from the train’s data on the board.','Hold the locker key, look at the right locker and press E.',`The right locker is number ${T.lk}.`];
+    if(!f.locker)return ['The receipt names the passenger’s train and says how to work out the locker number from its data on the board.','Hold the locker key, look at the right locker and press E.',`The right locker is number ${T.lk}.`];
     if(!f.got_brasskey)return ['There is a brass key in the open locker. Pick it up.'];return ['The brass key opens the door. '+hold]}
   if(K===4){const Tl=p.tele,C=Tl.cells,j=C.js[C.tg];
-    if(!f.got_cell&&!f.cellIn)return ['Read the telegraphist’s note on the wall. It describes one battery cell out of the five on the shelf.','Look at each cell: the liquid colour, the number of rods, the cork colour and the number on the label. “Left” and “right” are as you face the shelf. The wrong cell explodes!',`The right cell is number ${C.tg+1} from the left.`];
-    if(!f.cellIn)return ['Put the battery cell into the telegraph machine. '+hold];
+    if(!f.cellIn)return ['Read the telegraphist’s note on the wall. The power is cut because the wires in the junction box are scrambled.','Press E on the junction box (on the wall behind you) and click pieces to turn them. Start from the battery side and build one path to the telegraph.','Work backwards too: the piece next to the telegraph must point to it. Lit pieces already carry the current.'];
     if(!f.drawer)return ['Press E on the telegraph machine to read the tape. Decode each group of dots and dashes into a digit using the code chart.','Look at the note: messages are printed from the end to the beginning. You need to reverse the order of the digits.'+(Tl.partial?' And on the code chart: digits 1–4 have dots then dashes, and 6–9 have dashes then dots.':''),`The filing cabinet code is ${Tl.code}.`];
     if(!f.got_silverkey)return ['There is a silver key in the open drawer. Pick it up.'];return ['The silver key opens the door. '+hold]}
   if(K===5){const Dk=p.dark;
@@ -1689,9 +1691,13 @@ function room7(){W=6;D=5;const p=P(),f=st.f,B=p.bottles;
   reg(ct,'Chart table',()=>{if(!f.chart)return toast('An empty chart table, with a compass and dividers. A chart is missing here.');look3(ct,'Sea chart',`<img src="${chartTex().image.toDataURL()}" alt="A sea chart with numbered islands" style="max-width:100%">`,1.1,true)},{chart:()=>{take('chart');f.chart=1;buildRoom();toast('You spread the chart on the table.')}});
   const d=desk('W',1.3);paperOn(d.g,0.1,0.79,0.05,'The captain’s log',()=>note('The captain’s log',DOCS.captain(),'side'));
   const nb=wallGrp('S',1.2,1.55,0.012);add(new THREE.Mesh(new THREE.PlaneGeometry(0.3,0.38),M.paper),nb).rotation.z=0.05;pin(nb,0,0.17,0.01);reg(nb,'Navigation orders',()=>look3(nb,'Navigation orders',DOCS.navlog(),0.8));
-  const br=bottleRack('E',2.2);br.bot.forEach((bg,i)=>{if(f['bt'+i]||(f.rev_chart&&i===B.tg)){bg.visible=false;return}
-    reg(bg,'Bottle (E to open)',()=>{if(i===B.tg){bg.visible=false;inter=inter.filter(o=>{let q=o;while(q){if(q===bg)return false;q=q.parent}return true});reveal('chart',br.g,bg.position.x,1.0,0.2,'You opened the right bottle. A sea chart is rolled up inside.');return}
-      f['bt'+i]=1;st.wrong++;liftAway(bg);toast('Gunpowder inside, and the fuse is already burning!');if(ac&&soundOn)for(let q=0;q<4;q++)setTimeout(()=>tone(1800,1700,0.04,0.08,'square'),q*300);setTimeout(explode,1400)})});
+  if(!p.flags)p.flags=genFlags();const FL=p.flags;
+  const br=bottleRack('E',2.2);reg(br.g,'Bottle rack',()=>{if(f.rev_chart)return toast('The rack is open.');wheelsUI('The bottle rack','A brass bar locks the bottles in. Its lock takes a four-letter word.',HEB,FL.word.split('').map(ch=>HEB.indexOf(ch)),()=>{tone(300,500,0.3,0.06,'triangle');setTimeout(()=>reveal('chart',br.g,0,1.0,0.2,'The bar swings up. Rolled up between the bottles: a sea chart.'),500)})});
+  const sl=wallGrp('N',3.9,2.15,0.03);cyl(0.004,0.004,1.4,lam({color:0xc8b89a,roughness:.9}),0,0.02,0,sl).rotation.z=Math.PI/2;
+  FL.word.split('').forEach((ch,k)=>{const di=FL.map.indexOf(ch);const fm=add(new THREE.Mesh(new THREE.PlaneGeometry(0.24,0.16),lam({map:own(flagTex(di)),side:THREE.DoubleSide,roughness:.85})),sl);fm.position.set(-0.45+k*0.3,-0.08,0.01);fm.rotation.y=rnd(-0.12,0.12);fm.rotation.z=rnd(-0.04,0.04)});
+  reg(sl,'Signal flags',()=>look3(sl,'Signal flags','<p class="txt">Four flags hang on the captain’s signal line, from left to right.</p>',1.0));
+  const fc=wallGrp('S',2.45,1.5,0.012);add(new THREE.Mesh(new THREE.PlaneGeometry(0.56,0.46),lam({map:own(flagChartTex()),roughness:.85})),fc);for(const [x,y] of [[-0.25,0.2],[0.25,0.2]])pin(fc,x,y,0.01);
+  reg(fc,'Flag chart',()=>look3(fc,'Flag chart',`<img src="${flagChartTex().image.toDataURL()}" alt="Signal flags with their letters" style="max-width:100%">`,0.9,true));
   const ch=seaChest(4.3,4.45,Math.PI);if(f.chest)ch.lid.rotation.x=-1.3;
   reg(ch.g,'Sea chest',()=>{if(f.chest)return toast('The chest is open.');lockUI('Sea chest','A brass lock with four wheels.',4,p.nav.code,()=>{f.chest=1;tween(ch.lid.rotation,'x',-1.3,1);setTimeout(()=>reveal('shipkey',ch.g,0,0.3,0,'The chest opens. Inside is a key with an anchor engraved on it.'),700)})});
   porthole('W',3.4,1.6);porthole('E',4.0,1.6);shipWheel('S',3.6,1.6);barrelP(0.5,4.4,1);barrelP(1.0,4.55,0.8);sconce('N',1.6,1.9);sconce('S',5.2,1.9)}
@@ -1726,7 +1732,7 @@ function room9(){W=7;D=6;const p=P(),f=st.f,S=p.sky;
   globeP(1.0,4.9);armchair(5.6,5.0,-2.4,M.leather);sconce('S',4.0,1.9);sconce('W',4.6,1.9)}
 function hintList3(K){const f=st.f,p=P(),hold='To use an item: hold it in your hand, look at the spot and press E.';
   if(K===6){const B=p.bottles,N=p.nav;
-    if(!f.rev_chart)return ['Read the captain’s log on the table. It describes one bottle out of the six on the shelf. The wrong bottle explodes!','“Left” and “right” are as you face the shelf. Check the glass colour, the seal, the height and the number on the label.',`The right bottle is number ${B.tg+1} from the left.`];
+    if(!f.rev_chart){const FL=p.flags||{word:'?'};return ['Read the captain’s log on the table. The bottle rack is locked with a four-letter word.','The word hangs on the signal line high on the wall by the door. Find each flag on the flag chart and write down its letter, left to right.',`The word is “${FL.word}”.`]}
     if(!f.chart)return f.got_chart?['Spread the chart on the chart table. '+hold]:['The chart is waiting by the shelf. Pick it up with left click.'];
     if(!f.chest)return ['Look at the chart and the navigation orders on the wall. Start at the ship, and each leg ends on an island with a digit.','Look at the compass rose in the corner of the chart: its north does not point up! “North” is toward the red arrow.',`The chest code is ${N.code}.`];
     if(!f.got_shipkey)return ['There is a key in the open chest. Pick it up.'];return ['The anchor key opens the door. '+hold]}
@@ -1818,10 +1824,13 @@ function teller(side,along){const g=wallGrp(side,along,0,0.02);const wd=vwood(0x
 // ---------- library props ----------
 function bigShelf(side,along){const g=wallGrp(side,along,0,0.02);const wd=vwood(0x3a2414,1,.4);bx(2.4,2.4,0.35,wd,0,1.2,0.175,g);const t=own(rep(TX2.shelfb,1.5,1));add(new THREE.Mesh(new THREE.PlaneGeometry(2.2,2.2),lam({map:t,roughness:.7})),g).position.set(0,1.2,0.355);
   for(let k=0;k<4;k++){const tg=add(new THREE.Mesh(new THREE.PlaneGeometry(0.1,0.05),lam({map:own(textTex(String(k+1),64,32,'#c9a24a','#1a1a1a','800 24px Rubik,Arial')),metalness:.6,roughness:.3})),g);tg.position.set(-1.05,2.2-k*0.55+0.02,0.37)}solid(g);return g}
-function bookStand(side,along){const g=wallGrp(side,along,0,0.02);const wd=vwood(0x4a2a14,1,.4);rb(1.9,0.9,0.4,0.01,wd,0,0.45,0.2,g);const L=P().lib,books=[];
+const RIDDLES=[['The Clock','I have hands, but I cannot clap.'],['The Map','I have cities but no houses, and rivers but no water.'],['The Candle','The longer I stand, the shorter I grow.'],['The Echo','I speak without a mouth and answer without being asked.'],['The Shadow','I follow you in the sun, but I leave you in the dark.'],['The Piano','I have many keys, but I open no locks.'],['The Needle','I have one eye, but I cannot see.'],['The Mirror','I show you a face, but I have none of my own.'],['The Footsteps','The more of me you take, the more you leave behind.'],['The Egg','I must be broken before anyone can use me.'],['The Sponge','I am full of holes, yet I still hold water.'],['The River','I have a bed but never sleep, and a mouth but never eat.'],['The Towel','The more I dry, the wetter I become.'],['The Secret','Once you share me, I am gone.']];
+function genRB(){const pick=shuffle(RIDDLES.map((r,i)=>i)).slice(0,6);const n=Math.min(5,3+Math.floor((LV-1)/2));const ord=shuffle([0,1,2,3,4,5]).slice(0,n);return {t:pick,ord}}
+function spineTex(t,col){return cv(64,384,(g,w,h)=>{g.fillStyle=col;g.fillRect(0,0,w,h);g.save();g.translate(w/2,h/2);g.rotate(-Math.PI/2);g.fillStyle='#e8c870';g.font='700 30px Georgia,serif';g.textAlign='center';g.textBaseline='middle';g.fillText(t.toUpperCase().replace('THE ',''),0,2);g.restore()},false)}
+function bookStand(side,along){const g=wallGrp(side,along,0,0.02);const wd=vwood(0x4a2a14,1,.4);rb(1.9,0.9,0.4,0.01,wd,0,0.45,0.2,g);const L=P().lib,books=[];if(!L.rb)L.rb=genRB();
   L.bk.forEach((b,i)=>{const h_=b.t?0.32:0.24,bg=new THREE.Group();bg.position.set(-0.75+i*0.3,0.9,0.2);g.add(bg);const cov=lam({color:BOOKCOL[b.c][1],roughness:.55,bumpMap:TX.leather,bumpScale:.002});
     rb(0.06,h_,0.22,0.006,cov,0,h_/2,0,bg);bx(0.052,h_-0.01,0.21,M.paper,0.004,h_/2,0,bg).scale.x=0.95;for(const yy of [0.04,h_-0.04])bx(0.062,0.01,0.012,M.gild,0,yy,0.106,bg);
-    const yl=add(new THREE.Mesh(new THREE.PlaneGeometry(0.05,0.03),lam({map:own(textTex(String(b.y),96,48,'#c9a24a','#1a1a1a','800 30px Rubik,Arial')),metalness:.5,roughness:.4})),bg);yl.position.set(0,h_*0.55,0.112);
+    const yl=add(new THREE.Mesh(new THREE.PlaneGeometry(0.05,h_*0.72),lam({map:own(spineTex(RIDDLES[L.rb.t[i]][0],'#'+BOOKCOL[b.c][1].toString(16).padStart(6,'0'))),roughness:.5})),bg);yl.position.set(0,h_*0.5,0.112);
     if(b.r){const rb_=bx(0.012,0.12,0.002,lam({color:0xb8261c,roughness:.6}),0.01,-0.04,0.06,bg)}books.push(bg)});solid(g);return {g,books}}
 function readingTable(x,z){const g=grp(x,0,z);const wd=vwood(0x4a2a14,1,.4);rb(1.6,0.06,0.9,0.015,wd,0,0.76,0,g);for(const sx of [-0.7,0.7])for(const sz of [-0.36,0.36])cyl(0.035,0.03,0.73,wd,sx,0.365,sz,g,16);
   const lamp=grp(0,0,0);g.add(lamp);cyl(0.06,0.07,0.02,M.brass,0.5,0.8,-0.2,g,24);cyl(0.008,0.008,0.35,M.brass,0.5,0.97,-0.2,g);const sh=cyl(0.04,0.12,0.12,lam({color:0x1a5a2a,roughness:.3,side:THREE.DoubleSide,emissive:0x05200a}),0.5,1.15,-0.2,g,24);
@@ -1831,9 +1840,11 @@ function room10(){W=7;D=6;const p=P(),f=st.f,C=p.canopic;
   shell({walls:{all:'sandst'},floor:'stone',ceil:'wood'},['N',5.8]);
   hangLight(2.4,3.0,2.5,0xffc880,1.3,true,0x3a2a1a);hangLight(4.8,3.0,2.5,0xffc880,0.9,false,0x3a2a1a);
   const pl=grp(1.2,0,1.0);rb(1.5,0.8,0.45,0.02,lam({map:TX2.sandst,roughness:.8,color:0xc8b898}),0,0.4,0,pl);solid(pl);const jg=new THREE.Group();jg.position.set(0,0.8,0);pl.add(jg);
-  C.js.forEach((j,i)=>{const cj=canopicJar(jg,-0.56+i*0.28,j);if(f['cj'+i]||(f.rev_scarab&&i===C.tg)){cj.visible=false;return}
-    reg(cj,'Canopic jar (E to open)',()=>{if(i===C.tg){cj.visible=false;inter=inter.filter(o=>{let q=o;while(q){if(q===cj)return false;q=q.parent}return true});reveal('scarab',pl,cj.position.x,0.82,0.1,'Inside the right jar: a small golden scarab.');return}
-      f['cj'+i]=1;st.wrong++;liftAway(cj);toast('Black dust rises from the jar… The curse has awoken!');if(ac&&soundOn)for(let q=0;q<4;q++)setTimeout(()=>tone(220,110,0.3,0.08,'sawtooth'),q*300);setTimeout(explode,1400)})});
+  C.js.forEach((j,i)=>{const cj=canopicJar(jg,-0.56+i*0.28,j);reg(cj,'Canopic jar',()=>toast('The jar is sealed with old resin. It will not open.'))});
+  if(!C.rings)C.rings=genRings(3+(LV>=5?1:0));
+  const rd=wallGrp('W',4.5,1.35,0.02);const stn=lam({map:TX2.sandst,roughness:.8,color:0xd8c8a0});for(let k=0;k<C.rings.n;k++){const r=cyl(0.42-k*0.1,0.42-k*0.1,0.05+k*0.02,stn,0,0,0.03+k*0.012,rd,48);r.rotation.x=Math.PI/2;r.rotation.y=C.rings.cur[k]*0.785}
+  bx(0.04,0.06,0.02,lam({color:0xb8281a,roughness:.5}),0,0.47,0.06,rd);
+  reg(rd,'Stone rings',()=>{if(f.rev_scarab)return toast('The rings are locked in place.');ringUI('The stone rings','Turn the rings until each one shows its sign under the red mark. Turning a ring also turns the ring inside it, the other way.',C.rings,()=>{setTimeout(()=>reveal('scarab',rd,0,0,0.12,'The centre of the rings slides out. Inside: a small golden scarab.'),300)})});
   const pp=papyrus('W',2.6,1.6,(c,w,h)=>{c.fillStyle='#3a2410';c.textAlign='center';c.direction='ltr';c.font='900 34px "Frank Ruhl Libre",serif';c.fillText('The priest’s jar',w/2,50);for(let k=0;k<6;k++)egyNum(c,ri(11,999),40+(k%2)*40,120+k*95,48,shuffle([0,1,2,3]))},0.5,0.7);
   reg(pp.g,'Papyrus scroll',()=>note('Papyrus scroll',DOCS.canopic(),'side'));
   const sg=papyrus('N',2.0,1.6,(c,w,h)=>{c.fillStyle='#2a1a0a';c.textAlign='center';c.direction='ltr';c.font='900 30px "Frank Ruhl Libre",serif';c.fillText('How the ancient Egyptians counted',w/2,44);const rows=[[3,'thousand'],[2,'hundred'],[1,'ten'],[0,'one']];
@@ -1873,18 +1884,21 @@ function room12(){W=7;D=6;const p=P(),f=st.f,L=p.lib;
   hangLight(3.5,3.0,2.5,0xffd0a0,1.2,true,0x2a1a10);
   const shelfReg=g=>reg(g,'The great bookshelf',()=>openUI(`<h2>The great bookshelf</h2><p class="txt">Each book has a small label with its title. The shelves are numbered from the top, and the books from left to right.</p>${DOCS.shelf()}${closeBtn}`,null,'wide'));
   shelfReg(bigShelf('W',3.0));shelfReg(bigShelf('E',3.0));
-  const bs=bookStand('S',3.5);bs.books.forEach((bg,i)=>{if(f['lb'+i]){bg.visible=false;return}if(f.libbook&&i===L.tg){bg.rotation.z=-0.4;return}
-    reg(bg,'Old book (E to open)',()=>{if(i===L.tg){f.libbook=1;tween(bg.rotation,'z',-0.4,1);toast('The book opens. A card with numbers is hidden between the pages.');setTimeout(()=>note('A card inside the book',DOCS.cipher(),'side'),700);return}
-      f['lb'+i]=1;st.wrong++;liftAway(bg);toast('The book is hollow, and inside… a burning fuse!');if(ac&&soundOn)for(let q=0;q<4;q++)setTimeout(()=>tone(1800,1700,0.04,0.08,'square'),q*300);setTimeout(explode,1400)})});
-  if(f.libbook){const cb=bs.books[L.tg];paperOn(cb,0,0.35,0,'A card inside the book',()=>note('A card inside the book',DOCS.cipher(),'side'))}
+  const bs=bookStand('S',3.5);const RB=L.rb;if(!f.lbp)f.lbp=[];const out=i=>bs.books[i].position.z=0.2+0.07;
+  if(f.libbook)RB.ord.forEach(out);else f.lbp.forEach(out);
+  bs.books.forEach((bg,i)=>reg(bg,'Old book (E to pull)',()=>{if(f.libbook)return toast('The secret drawer is already open.');if(f.lbp.includes(i))return toast('This book is already pulled out.');
+    if(RB.ord[f.lbp.length]===i){f.lbp.push(i);tween(bg.position,'z',0.27,0.3);tone(520+f.lbp.length*80,520+f.lbp.length*80,0.12,0.05,'triangle');
+      if(f.lbp.length===RB.ord.length){f.libbook=1;setTimeout(()=>{tone(300,600,0.4,0.06,'triangle');toast('Click! A thin secret drawer slides out of the stand. Inside: a card with numbers.');paperOn(bs.g,0.84,0.905,0.2,'A card from the secret drawer',()=>note('A card from the secret drawer',DOCS.cipher(),'side'))},500)}else toast('The book tilts out with a soft click…')}
+    else{st.wrong++;tone(200,120,0.3,0.06,'sawtooth');toast('Clunk. Wrong book: all the books slide back in.');f.lbp.forEach(j=>tween(bs.books[j].position,'z',0.2,0.3));tween(bg.position,'z',0.2,0.3);f.lbp=[]}}));
+  if(f.libbook)paperOn(bs.g,0.84,0.905,0.2,'A card from the secret drawer',()=>note('A card from the secret drawer',DOCS.cipher(),'side'));
   const d=desk('N',2.2);paperOn(d.g,0.2,0.79,0.05,'A letter from the librarian',()=>note('A letter from the librarian',DOCS.librarian(),'side'));const drw=new THREE.Group();drw.position.set(0.48,0.6,0.39);d.g.add(drw);rb(0.4,0.14,0.03,0.006,M.woodD,0,0,0,drw);for(let k=0;k<4;k++)cyl(0.014,0.014,0.02,M.brass,-0.06+k*0.04,0,0.02,drw).rotation.x=Math.PI/2;
   if(f.ldrw)drw.position.z=0.7;
   reg(drw,'Locked drawer',()=>{if(f.ldrw)return toast('The drawer is open.');wheelsUI('Locked drawer','A four-letter lock.',HEB,L.word.split('').map(ch=>HEB.indexOf(ch)),()=>{f.ldrw=1;tween(drw.position,'z',0.7,0.8);setTimeout(()=>reveal('libkey',d.g,0.48,0.62,0.7,'In the drawer lies a key with a head shaped like an open book.'),700)})});
   readingTable(3.5,3.2);armchair(5.4,4.6,-2.4,M.leather);globeP(1.0,5.0);sconce('S',1.4,1.9);sconce('S',5.6,1.9)}
 function hintList4(K){const f=st.f,p=P(),hold='To use an item: hold it in your hand, look at the spot and press E.';
   if(K===9){const C=p.canopic;
-    if(!f.rev_scarab)return ['Read the papyrus scroll on the wall. It describes one jar out of the five. The wrong jar wakes a curse!','Check each jar’s head, its material and the number of gold bands. “Left” and “right” are as you face the jars.',`The right jar is number ${C.tg+1} from the left.`];
-    if(!f.sarc)return f.got_scarab?['Put the scarab in the hollow on the sarcophagus lid. '+hold]:['The scarab is waiting by the jars. Pick it up.'];
+    if(!f.rev_scarab)return ['Read the papyrus scroll on the wall. It says which sign each stone ring must show under the red mark.','Start with the outer ring and work inwards: turning the outer ring moves the middle one too, but turning the innermost ring moves nothing else.',(()=>{const R=C.rings||{n:0,tgt:[]};const nm=['Outer','Middle','Inner','Core'];return 'Work outer to inner. The rings must show: '+R.tgt.map((t,i)=>nm[i]+' '+RSYM[t]).join(', ')+'.'})()];
+    if(!f.sarc)return f.got_scarab?['Put the scarab in the hollow on the sarcophagus lid. '+hold]:['The scarab is waiting by the stone rings. Pick it up.'];
     if(!f.mcase)return ['Look inside the open sarcophagus. The number is written in Egyptian numerals.','The museum sign says what each sign is worth. Count how many signs there are of each kind: that is the digit of the thousands, hundreds, tens and ones. A kind that does not appear at all is 0.',`The code is ${C.num}.`];
     if(!f.got_ankhkey)return ['There is an ankh-shaped key in the case. Pick it up.'];return ['The ankh key opens the door. '+hold]}
   if(K===10){const V=p.vault;
@@ -1894,7 +1908,7 @@ function hintList4(K){const f=st.f,p=P(),hold='To use an item: hold it in your h
     if(!f.vopen)return ['Read the account ledger on the counter. The vault code is the final balance.','Start from the opening balance, add deposits and subtract withdrawals. A cancelled line does not count!',`The code is ${V.code}.`];
     if(!f.got_vaultkey)return ['There is a key in the vault. Pick it up.'];return ['The key from the vault opens the door. '+hold]}
   if(K===11){const L=p.lib;
-    if(!f.libbook)return ['Read the librarian’s letter on the table. It describes one book out of the six on the stand. The wrong book is a trap!','Check the cover colour, the height, the bookmark and the year on the spine. “Left” and “right” are as you face the stand.',`The right book is number ${L.tg+1} from the left.`];
+    if(!f.libbook){const RB=L.rb||{t:[],ord:[]};return ['Read the librarian’s letter on the desk. Each riddle is the title of one book on the stand.','Solve the riddles in order and pull those books with E, one after the other. A wrong book resets them all.','The order is: '+RB.ord.map(i=>RIDDLES[RB.t[i]][0]).join(', ')+'.']}
     if(!f.ldrw)return ['The card has triples of numbers: shelf, book, letter. Find the books on the great shelf.','Shelves are counted from the top, books from left to right, and the letters in the title are counted without spaces.',`The word is “${L.word}”.`];
     if(!f.got_libkey)return ['There is a key in the drawer. Pick it up.'];return ['The library key opens the last door. '+hold]}
   return ['']}
@@ -1955,7 +1969,7 @@ function makeupTable(side,along){const g=wallGrp(side,along,0,0.02);const wd=vwo
     const lb=add(new THREE.Mesh(new THREE.PlaneGeometry(0.16,0.08),lam({map:own(drawerTex(d)),roughness:.7})),pv);lb.position.set(0,0.02,0.017);cyl(0.012,0.012,0.02,M.brass,0,-0.05,0.02,pv).rotation.x=Math.PI/2;dr.push(pv)});
   const mr=add(new THREE.Mesh(new THREE.PlaneGeometry(1.0,0.8),lam({color:0xb8c4c8,metalness:1,roughness:.05,envMapIntensity:1.6})),g);mr.position.set(0,1.35,0.04);bx(1.1,0.06,0.04,wd,0,1.78,0.03,g);bx(1.1,0.06,0.04,wd,0,0.92,0.03,g);for(const s of [-1,1])bx(0.06,0.9,0.04,wd,s*0.55,1.35,0.03,g);
   for(let k=0;k<12;k++){const a=k<4?[-0.55,1.0+k*0.22]:k<8?[0.55,1.0+(k-4)*0.22]:[-0.33+(k-8)*0.22,1.78];const b=add(new THREE.Mesh(new THREE.SphereGeometry(0.025,12,10),new THREE.MeshBasicMaterial({color:HOT(2.2,1.8,1.2)})),g);b.position.set(a[0],a[1],0.07)}
-  const pl=new THREE.PointLight(0xffd8a0,0.5,2.5,2);pl.position.set(0,1.35,0.4);g.add(pl);solid(g);return {g,dr}}
+  const pl=new THREE.PointLight(0xffd8a0,0.5,2.5,2);pl.position.set(0,1.35,0.4);g.add(pl);solid(g);return {g,dr,mr}}
 function drawerTex(d){return cv(160,80,(c,w,h)=>{c.fillStyle='#'+DLAB[d.c][1].toString(16).padStart(6,'0');c.fillRect(0,0,w,h);c.fillStyle='#f0e4c8';c.fillRect(6,6,w-12,h-12);c.fillStyle='#2a1a0a';c.textAlign='center';c.textBaseline='middle';c.font='800 30px Rubik,Arial';c.fillText(String(d.n),30,h/2);
   c.save();c.translate(100,h/2);c.fillStyle='#'+DLAB[d.c][1].toString(16).padStart(6,'0');if(d.p===0){for(let k=0;k<7;k++){c.beginPath();c.arc(-18+k*6,-6+Math.sin(k)*4,8,0,7);c.fill()}c.fillRect(-20,-2,40,18)}else if(d.p===1){c.beginPath();c.moveTo(0,18);for(let a=-1.1;a<=1.1;a+=0.2)c.lineTo(Math.sin(a)*28,18-Math.cos(a)*28);c.fill()}
   else if(d.p===2){c.fillRect(-6,-4,12,24);c.beginPath();c.moveTo(-6,-4);c.lineTo(6,-14);c.lineTo(6,-4);c.fill()}else{c.fillRect(-16,-4,12,22);c.fillRect(4,-4,12,22);for(let k=0;k<4;k++){c.fillRect(-16+k*3,-14,2,10);c.fillRect(4+k*3,-14,2,10)}}c.restore()},false)}
@@ -2019,9 +2033,9 @@ function room13(){W=7;D=6;const p=P(),f=st.f,DR=p.drawers,SG=p.stage;
   const sp=spotlights();const on=f.lights||[0,0,0];sp.lamps.forEach((L_,i)=>L_.intensity=on[i]?14:0);
   const lp=lightPanel('E',2.0);if(!f.lever)lp.lv.forEach(v=>v.visible=false);
   reg(lp.g,'Lighting panel',()=>{if(f.curtain)return toast('The show is over. The curtain is open.');if(!f.lever)return toast('The lighting panel is missing its handles. There is one big slot on the side.');stageUI(sp)},{lever:()=>{take('lever');f.lever=1;lp.lv.forEach(v=>v.visible=true);tone(600,400,0.15,0.06,'triangle');toast('You put the handles into the lighting panel.')}});
-  const mt=makeupTable('N',2.4);mt.dr.forEach((pv,i)=>{if(f['dw'+i]){pv.position.z=0.75;return}if(f.rev_lever&&i===DR.tg){pv.position.z=0.75;return}
-    reg(pv,'Drawer (E to open)',()=>{if(i===DR.tg){tween(pv.position,'z',0.75,0.8);inter=inter.filter(o=>{let q=o;while(q){if(q===pv)return false;q=q.parent}return true});setTimeout(()=>reveal('lever',mt.g,pv.position.x,pv.position.y+0.05,0.75,'Three small brass handles lie in the drawer, joined together.'),600);return}
-      f['dw'+i]=1;st.wrong++;tween(pv.position,'z',0.75,0.8);toast('Fireworks inside the drawer… and the fuse is already burning!');if(ac&&soundOn)for(let q=0;q<4;q++)setTimeout(()=>tone(1800,1700,0.04,0.08,'square'),q*300);setTimeout(explode,1400)})});
+  const mt=makeupTable('N',2.4);if(!DR.seq)DR.seq=Array.from({length:Math.min(8,3+LV)},()=>ri(0,5));
+  mt.dr.forEach((pv,i)=>{if(f.rev_lever&&i===DR.tg){pv.position.z=0.75;return}reg(pv,'Drawer',()=>toast(f.rev_lever&&i===DR.tg?'The drawer is open.':'Locked. A thin wire runs from the drawer lock up to the mirror lights.'))});
+  reg(mt.mr,'Mirror lights (E to use)',()=>{if(f.rev_lever)return toast('The mirror lights are all on now.');simonUI('The mirror lights','Six coloured bulbs around the makeup mirror. Watch the order they light up in, then press them in the same order. Every round adds one more light.',DR.seq,()=>{const pv=mt.dr[DR.tg];tone(300,600,0.4,0.06,'triangle');tween(pv.position,'z',0.75,0.8);setTimeout(()=>reveal('lever',mt.g,pv.position.x,pv.position.y+0.05,0.75,'A drawer springs open! Three small brass handles lie inside, joined together.'),700)})});
   const nw=wallGrp('S',4.0,1.6,0.012);add(new THREE.Mesh(new THREE.PlaneGeometry(0.3,0.38),M.paper),nw).rotation.z=0.03;pin(nw,0,0.17,0.01);reg(nw,'The dresser’s note',()=>look3(nw,'The dresser’s note',DOCS.dresser(),0.8));
   const sc=wallGrp('S',5.4,1.6,0.012);add(new THREE.Mesh(new THREE.PlaneGeometry(0.34,0.44),M.paper),sc).rotation.z=-0.04;pin(sc,0,0.2,0.01);reg(sc,'The script',()=>look3(sc,'The script',DOCS.script(),0.8));
   const mn=wallGrp('E',4.0,1.5,0.012);add(new THREE.Mesh(new THREE.PlaneGeometry(0.3,0.36),M.paper),mn).rotation.z=0.05;pin(mn,0,0.16,0.01);reg(mn,'The electrician’s book',()=>look3(mn,'The electrician’s book (torn)',DOCS.electric(),0.8));
@@ -2037,9 +2051,10 @@ function room14(){W=6;D=6;const p=P(),f=st.f,CR=p.crates,V=p.valves;
   shell({walls:{all:'rock'},floor:'dark',ceil:'wood'},['N',4.6]);
   hangLight(3.0,2.0,2.4,0xffb870,1.2,true,0x2a2a2a);hangLight(3.0,4.4,2.4,0xffb870,0.8,false,0x2a2a2a);
   for(const z of [1.3,4.4])supportFrame(z);rails();mineCart(3.0,1.9);
-  CR.cs.forEach((c,i)=>{const cg=crate(0.75,3.4-i*0.62,c,Math.PI/2);if(f['cr'+i]||(f.rev_vwheel&&i===CR.tg)){cg.visible=false;return}
-    reg(cg,'Crate (E to open)',()=>{if(i===CR.tg){cg.visible=false;inter=inter.filter(o=>{let q=o;while(q){if(q===cg)return false;q=q.parent}return true});reveal('vwheel',G,0.75,0.05,cg.position.z,'In the right crate, among the straw, lies a red valve wheel.');return}
-      f['cr'+i]=1;st.wrong++;liftAway(cg);toast('Dynamite! And the fuse is already burning…');if(ac&&soundOn)for(let q=0;q<4;q++)setTimeout(()=>tone(1800,1700,0.04,0.08,'square'),q*300);setTimeout(explode,1400)})});
+  if(!CR.jug)CR.jug=genJugs();
+  CR.cs.forEach((c,i)=>{const cg=crate(0.75,3.4-i*0.62,c,Math.PI/2);if((f.jugOk||f.rev_vwheel)&&i===CR.tg){cg.visible=false;return}
+    reg(cg,'Crate',()=>toast(i===CR.tg?'This crate is nailed shut, and a rope runs from its lid up to the counterweight hook.':'Old tools, rope and straw. Nothing useful.'))});
+  const wr=waterRig(1.0,4.9);reg(wr,'Water barrel and buckets (E to use)',()=>{if(f.jugOk)return toast('The hook is down, and the crate is open.');jugUI(CR.jug,()=>{toast('The counterweight drops, and the rope rips the lid off a crate!');tone(140,90,0.5,0.08,'sawtooth');f.jugOk=1;setTimeout(()=>{buildRoom();reveal('vwheel',G,0.75,0.05,3.4-CR.tg*0.62,'In the opened crate, among the straw, lies a red valve wheel.')},900)})});
   const vp=valvePanel('E',3.0);const gs=f.gauge||V.init;vp.gs.forEach((nd,k)=>{nd.rotation.z=gs[k]?-0.9:0.9;nd.position.set(gs[k]?0.02:-0.02,0.015,0.024)});if(!f.vwIn)vp.wh[0].visible=false;
   reg(vp.g,'Valve panel',()=>{if(f.water)return toast('The water flows, and the lift is already down.');if(!f.vwIn)return toast('The first valve is missing its wheel. Without the wheel the panel cannot work.');valveUI(vp)},{vwheel:()=>{take('vwheel');f.vwIn=1;vp.wh[0].visible=true;tone(500,300,0.15,0.06,'triangle');toast('The wheel fits onto valve number 1.')}});
   const pc=pipeChart('N',1.6,1.6);reg(pc.g,'Pipe plan',()=>look3(pc.g,'Pipe plan',`<img src="${pc.t.image.toDataURL()}" alt="Pipe plan" style="max-width:100%"><p class="txt">Green gauge = good pressure. For the lift to come down, all gauges must be on green.</p>`,0.9));
@@ -2056,9 +2071,15 @@ function valveUI(vp){const V=P().valves,f=st.f;const g_=(f.gauge||V.init).slice(
 function room15(){W=7;D=6;const p=P(),f=st.f,PT=p.paint;
   shell({walls:{all:'gilt'},floor:'stone',ceil:'wood'},['N',5.8]);
   hangLight(2.4,3.0,2.6,0xffd8a8,1.2,true,0x3a2a10);hangLight(4.8,3.0,2.6,0xffd8a8,1.0,false,0x3a2a10);
-  PT.ps.forEach((pp,i)=>{const side=i<3?'W':'E',al=i<3?1.6+i*1.4:1.6+(i-3)*1.4;const along=i<3?al:al;const pg=painting(side,side==='W'?along:along,pp);if(f['pt'+i]){pg.visible=false;return}
-    reg(pg,'Painting (E to take down)',()=>{if(i===PT.tg){if(f.rev_prism)return toast('Behind the painting there is only a small empty safe.');reveal('prism',pg,0,-0.1,0.25,'A small niche hides behind the painting, and inside it a glass prism.');tween(pg.rotation,'z',0.3,1);return}
-      f['pt'+i]=1;st.wrong++;liftAway(pg);toast('Something is ticking behind the painting…');if(ac&&soundOn)for(let q=0;q<4;q++)setTimeout(()=>tone(1800,1700,0.04,0.08,'square'),q*300);setTimeout(explode,1400)})});
+  PT.ps.forEach((pp,i)=>{const side=i<3?'W':'E',al=i<3?1.6+i*1.4:1.6+(i-3)*1.4;const pg=painting(side,al,pp);reg(pg,'Painting',()=>toast('An old landscape in a heavy frame. Nothing hidden behind it.'))});
+  if(!PT.spot)PT.spot=genSpot();if(!f.spf)f.spf=[];const SP=PT.spot;
+  const bigP=wallGrp('S',3.9,1.55,0.02);add(new THREE.Mesh(new THREE.PlaneGeometry(0.84,0.6),lam({map:own(spotTex(SP.O.map((o,i)=>SP.di.includes(i)?SP.M[i]:o),false)),roughness:.7})),bigP).position.z=0.03;
+  for(const [w,h,x,y] of [[0.98,0.07,0,0.335],[0.98,0.07,0,-0.335],[0.07,0.74,0.455,0],[0.07,0.74,-0.455,0]])bx(w,h,0.05,M.gild,x,y,0.03,bigP);
+  if(f.rev_prism||f.spOk)bigP.rotation.z=0.25;
+  const bigM=wallGrp('S',5.0,1.55,0.02);add(new THREE.Mesh(new THREE.PlaneGeometry(0.84,0.6),lam({map:own(spotTex(SP.O,true)),roughness:.15,metalness:.3,envMapIntensity:1.2})),bigM).position.z=0.03;
+  for(const [w,h,x,y] of [[0.98,0.07,0,0.335],[0.98,0.07,0,-0.335],[0.07,0.74,0.455,0],[0.07,0.74,-0.455,0]])bx(w,h,0.05,M.silver||M.brass,x,y,0.03,bigM);
+  const useSpot=()=>{if(f.spOk)return toast('The painting hangs crooked now. The niche behind it is open.');spotUI(SP,f.spf,()=>{f.spOk=1;tween(bigP.rotation,'z',0.25,1);tone(300,600,0.4,0.06,'triangle');setTimeout(()=>reveal('prism',bigP,0,-0.2,0.25,'The painting swings aside. In a small niche behind it: a glass prism.'),900)})};
+  reg(bigP,'The painting (E to compare)',useSpot);reg(bigM,'The mirror (E to compare)',useSpot);
   const nw=wallGrp('S',2.6,1.6,0.012);add(new THREE.Mesh(new THREE.PlaneGeometry(0.3,0.38),M.paper),nw).rotation.z=-0.03;pin(nw,0,0.17,0.01);reg(nw,'A letter from the owner of the mansion',()=>look3(nw,'A letter from the owner of the mansion',DOCS.owner(),0.8));
   const mb=mirrorBoard(3.5,3.0);const ped=grp(3.5,0,1.6);cyl(0.15,0.2,0.9,M.marble,0,0.45,0,ped,32);solid(ped);if(f.prismIn){const pr=itemMesh('prism');pr.position.set(0,0.92,0);ped.add(pr)}
   reg(mb,'The mirror board',()=>{if(f.beam)return toast('The beam hits the crystal, and it glows.');if(!f.prismIn)return toast('The board has small mirrors and a crystal. But the light beam does not reach here. Maybe something is needed on the pillar by the window…');mirrorUI()});
@@ -2068,17 +2089,17 @@ function room15(){W=7;D=6;const p=P(),f=st.f,PT=p.paint;
   sconce('S',1.2,1.9);sconce('S',5.8,1.9)}
 function hintList5(K){const f=st.f,p=P(),hold='To use an item: hold it in your hand, look at the spot and press E.';
   if(K===12){const DR=p.drawers,SG=p.stage;
-    if(!f.rev_lever)return ['Read the dresser’s note on the wall. It describes one drawer out of the six in the makeup table. The wrong drawer blows up the theatre!','Check the label colour, the picture and the number of each drawer. Pay attention to the words “above”, “below” and “left”.',`The right drawer: ${DR.tg<3?'in the top row':'in the bottom row'}, ${['the left one','the middle one','the right one'][DR.tg%3]}.`];
+    if(!f.rev_lever){const CN=['red','yellow','green','blue','purple','white'];return ['Read the dresser’s note on the wall, then press E on the mirror above the makeup table.','Watch the bulbs, then press them in the same order. Each round adds one more. Saying the colours out loud helps you remember!','The full order is: '+(DR.seq||[]).map(i=>CN[i]).join(', ')+'.']}
     if(!f.lever)return f.got_lever?['Put the handles into the lighting panel. '+hold]:['The handles are waiting by the makeup table. Pick them up.'];
     if(!f.curtain)return ['Each spotlight has coloured glass and a symbol. Look at them to know which symbol lights which colour. The script says what colour the stage is in each act.','Light mixes differently from paint! Red and green make yellow, green and blue make cyan, red and blue make magenta, and all three together make white.',`The spotlights: ${LSYM.map((s,i)=>s+' = '+LCOL[SG.gel[i]][0]).join(', ')}.`];
     if(!f.got_operakey)return ['A key lies at the edge of the stage. Pick it up.'];return ['The gilded key opens the door. '+hold]}
   if(K===13){const CR=p.crates,V=p.valves;
-    if(!f.rev_vwheel)return ['Read the foreman’s note. It describes one crate out of the five. The others hold dynamite!','Check the kind of wood, the letter on the stamp, the number and the rope. “Left” and “right” are as you face the crates.',`The right crate is number ${CR.tg+1} from the left.`];
+    if(!f.rev_vwheel){const J=CR.jug||{steps:[]};return ['Read the foreman’s note, then press E on the water barrel. You need exactly '+(J.tg||'')+' litres in one bucket.','Fill one bucket and pour it into the other. What stays behind is the difference between them. Emptying and pouring again gives new amounts.','One way: '+J.steps.join(' → ')+'. Then hang that bucket on the hook.']}
     if(!f.vwIn)return f.got_vwheel?['Put the wheel on valve number 1. '+hold]:['The wheel is waiting by the crates. Pick it up.'];
     if(!f.water)return ['The pipe plan shows which gauges each valve is connected to. Each turn of a valve flips its gauges.','Turning the same valve twice cancels out, so each valve is turned once or not at all. Start from a gauge connected to only one or two valves.'];
     if(!f.got_minekey)return ['The lift came down, and there is a key inside. Pick it up.'];return ['The mine key opens the door. '+hold]}
   if(K===14){const PT=p.paint,MR=p.mirrors;
-    if(!f.rev_prism)return ['Read the letter from the owner of the mansion. It describes one painting out of the six. Behind the others are bombs!','Check frame, landscape, day or night, and birds. “Opposite it” is the painting on the facing wall, in the same place.',`The right painting is ${PT.tg<3?'on the left wall':'on the right wall'}, number ${PT.tg%3+1} from the window.`];
+    if(!f.rev_prism){const SP=PT.spot||{O:[],M:[],di:[]};const NM={sun:'the sun',moon:'the moon',cloud:'a cloud',roof:'the roof',chim:'the chimney',door:'the door',win:'a window',tree:'a tree',boat:'the boat',bird:'a bird',flower:'a flower',fence:'the fence'};return ['Press E on the big painting by the window wall, next to the mirror.','Remember that the mirror is reversed: something on the left of the painting is on the right in the mirror. Check colours, and things that are missing.','The changes: '+SP.di.map(i=>NM[SP.O[i].t]+(SP.M[i].gone?' (missing)':SP.M[i].d==='n'?' (fewer posts)':' (colour)')).join(', ')+'.']}
     if(!f.prismIn)return f.got_prism?['Put the prism on the marble pillar by the window. '+hold]:['The prism is waiting by the painting. Pick it up.'];
     if(!f.beam)return ['Press E on the mirror board. Each mirror ╱ or ╲ turns the beam at a right angle. Follow the beam from the left and try to aim it at the crystal.','Mirror ╱: a beam moving right goes up, and a beam moving down goes left. Mirror ╲: a beam moving right goes down.',`The right mirrors: ${Object.keys(MR.mir).map(k=>{const [i,j]=k.split(',').map(Number);return `column ${i+1} row ${j+1}: ${MR.mir[k]===0?'╱':'╲'}`}).join(', ')}.`];
     if(!f.got_crownkey)return ['The crystal glows! Open the crown chest by the south wall and pick up the key.'];return ['This is the last key of the mansion. '+hold]}
@@ -2283,6 +2304,167 @@ function goHome(){fromHome=false;closeUI();if(document.exitPointerLock)document.
 $('missg').onclick=()=>{initAudio();missUI()};
 $('howg').onclick=howUI;
 $('hsnd').onclick=()=>{$('snd').click();$('hsnd').textContent=soundOn?'🔊':'🔇'};
+// ---------- new puzzle types: sliding tiles, wire circuit ----------
+function slideImg(kind){return cv(360,360,(g,w,h)=>{
+  if(kind==='train'){const sk=g.createLinearGradient(0,0,0,h);sk.addColorStop(0,'#f0c070');sk.addColorStop(.6,'#c8603a');sk.addColorStop(1,'#5a2a1a');g.fillStyle=sk;g.fillRect(0,0,w,h);
+    g.fillStyle='#fff2c0';g.beginPath();g.arc(270,95,38,0,7);g.fill();g.fillStyle='#3a2014';g.fillRect(0,282,w,78);g.fillStyle='#8a8a8a';g.fillRect(0,282,w,6);g.fillRect(0,300,w,4);
+    for(let x=0;x<w;x+=22){g.fillStyle='#5a3a24';g.fillRect(x,288,12,22)}
+    g.fillStyle='#1a1a1a';g.fillRect(60,170,170,90);g.fillRect(200,130,70,130);g.fillRect(80,135,40,40);g.beginPath();g.moveTo(40,260);g.lineTo(60,200);g.lineTo(60,260);g.fill();
+    g.fillStyle='#e8c060';g.fillRect(212,145,22,26);g.fillRect(242,145,18,26);g.fillStyle='#b8281a';g.fillRect(60,240,210,8);
+    for(const [x,r] of [[100,24],[160,24],[230,30]]){g.fillStyle='#2a2a2a';g.beginPath();g.arc(x,262,r,0,7);g.fill();g.strokeStyle='#c9a24a';g.lineWidth=3;g.beginPath();g.arc(x,262,r-5,0,7);g.stroke();g.beginPath();g.arc(x,262,4,0,7);g.fill()}
+    g.fillStyle='rgba(240,240,240,.75)';for(let i=0;i<6;i++){g.beginPath();g.arc(95-i*14,118-i*16,12+i*5,0,7);g.fill()}
+    g.fillStyle='#3a1a0a';g.font='900 30px "Frank Ruhl Libre",serif';g.textAlign='center';g.fillText('EXPRESS · 1903',w/2,44)}
+  else{const bg=g.createRadialGradient(w/2,h/2,20,w/2,h/2,260);bg.addColorStop(0,'#3a2a1a');bg.addColorStop(1,'#100a06');g.fillStyle=bg;g.fillRect(0,0,w,h);
+    g.fillStyle='#d8b890';g.beginPath();g.ellipse(180,150,62,80,0,0,7);g.fill();g.fillStyle='#2a1a10';g.beginPath();g.ellipse(180,95,70,40,0,Math.PI,0);g.fill();
+    g.fillStyle='#1a2a4a';g.beginPath();g.moveTo(70,360);g.quadraticCurveTo(180,200,290,360);g.fill();g.fillStyle='#f0e8d8';g.beginPath();g.moveTo(150,250);g.lineTo(180,300);g.lineTo(210,250);g.fill();
+    g.fillStyle='#c9a24a';g.beginPath();g.moveTo(125,70);g.lineTo(140,30);g.lineTo(160,60);g.lineTo(180,22);g.lineTo(200,60);g.lineTo(220,30);g.lineTo(235,70);g.fill();for(const x of [140,180,220]){g.fillStyle='#b8281a';g.beginPath();g.arc(x,58,6,0,7);g.fill()}
+    g.fillStyle='#2a1a10';for(const x of [158,202]){g.beginPath();g.arc(x,145,7,0,7);g.fill()}g.strokeStyle='#5a2a1a';g.lineWidth=4;g.beginPath();g.arc(180,180,22,0.2,Math.PI-0.2);g.stroke();
+    g.strokeStyle='#5a3a1a';g.lineWidth=5;g.beginPath();g.moveTo(150,200);g.quadraticCurveTo(180,215,210,200);g.stroke();
+    g.strokeStyle='#c9a24a';g.lineWidth=14;g.strokeRect(7,7,w-14,h-14)}
+  },false)}
+function slideUI(title,desc,n,img,onSolve,moves){const N=n*n;let b=[...Array(N).keys()];let e=N-1;const nb=i=>[i-n,i+n,i%n?i-1:-1,i%n<n-1?i+1:-1].filter(j=>j>=0&&j<N);
+  let last=-1;for(let k=0;k<(moves||80);k++){const o=nb(e).filter(j=>j!==last);const j=o[ri(0,o.length-1)];[b[e],b[j]]=[b[j],b[e]];last=e;e=j}
+  if(b.every((v,i)=>v===i)){const j=nb(e)[0];[b[e],b[j]]=[b[j],b[e]];e=j}
+  const url=img.image?img.image.toDataURL():img.toDataURL(),sz=Math.min(330,innerWidth-80),ts=sz/n;let cnt=0;
+  openUI(`<h2>${title}</h2><p class="txt">${desc}</p><div id="sl" style="box-sizing:content-box;position:relative;width:${sz}px;height:${sz}px;margin:0 auto 8px;background:#1a120a;border:6px solid #6a4a2a;border-radius:6px"></div><p id="slm" class="txt" style="text-align:center">Moves: 0</p><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn alt" id="slpic" type="button">Show the picture</button>${closeBtn}</div>`,()=>{
+    const draw=()=>{$('sl').innerHTML=b.map((v,i)=>v===N-1?'':`<button type="button" data-i="${i}" aria-label="Tile ${v+1}" style="position:absolute;left:${(i%n)*ts}px;top:${Math.floor(i/n)*ts}px;width:${ts-2}px;height:${ts-2}px;margin:1px;padding:0;border:1px solid rgba(0,0,0,.6);border-radius:3px;cursor:pointer;background:url(${url}) ${-(v%n)*ts}px ${-Math.floor(v/n)*ts}px/${sz}px ${sz}px;box-shadow:inset 0 0 0 2px rgba(255,230,170,.25)"><small style="position:absolute;left:3px;top:1px;font:700 11px Rubik;color:#fff;text-shadow:0 0 3px #000">${v+1}</small></button>`).join('')};
+    draw();$('sl').onclick=ev=>{const t=ev.target.closest('button');if(!t)return;const i=+t.dataset.i;if(!nb(e).includes(i))return;[b[e],b[i]]=[b[i],b[e]];e=i;cnt++;$('slm').textContent='Moves: '+cnt;tone(300,260,0.05,0.04,'triangle');draw();
+      if(b.every((v,k)=>v===k)){$('slm').textContent='Solved!';tone(500,1000,0.4,0.08,'triangle');setTimeout(()=>{closeUI();onSolve()},700)}};
+    $('slpic').onclick=()=>{const s=$('sl');s.style.background=`url(${url}) 0 0/${sz}px ${sz}px`;s.querySelectorAll('button').forEach(x=>x.style.visibility='hidden');setTimeout(()=>{s.style.background='#1a120a';s.querySelectorAll('button').forEach(x=>x.style.visibility='')},1500)}})}
+// wire circuit: masks N=1 E=2 S=4 W=8
+const wRot=m=>((m<<1)|(m>>3))&15;
+function genWire(n){for(let t=0;t<500;t++){const r0=ri(0,n-1),r1=ri(0,n-1);const path=[[r0,0]],seen=new Set([r0+','+0]);
+    const dfs=()=>{const [r,c]=path[path.length-1];if(c===n-1&&r===r1)return path.length>=n+2;const dirs=shuffle([[0,1],[1,0],[-1,0],[0,-1],[0,1]]);
+      for(const [dr,dc] of dirs){const nr=r+dr,nc=c+dc,k=nr+','+nc;if(nr<0||nr>=n||nc<0||nc>=n||seen.has(k))continue;seen.add(k);path.push([nr,nc]);if(dfs())return true;path.pop();seen.delete(k)}return false};
+    if(!dfs()||path.length>n*n*0.8)continue;
+    const sol=Array(n*n).fill(0);const dbit=(a,b)=>b[0]<a[0]?1:b[1]>a[1]?2:b[0]>a[0]?4:8;
+    path.forEach((p,i)=>{let m=0;if(i===0)m|=8;else m|=dbit(p,path[i-1]);if(i===path.length-1)m|=2;else m|=dbit(p,path[i+1]);sol[p[0]*n+p[1]]=m});
+    for(let i=0;i<n*n;i++)if(!sol[i])sol[i]=[5,3,3,7][ri(0,3)];
+    for(let i=0;i<n*n;i++)if(!path.some(q=>q[0]*n+q[1]===i)){let k=ri(0,3);while(k--)sol[i]=wRot(sol[i])}
+    const cur=sol.slice();for(let i=0;i<n*n;i++){let k=ri(1,3);while(k--)cur[i]=wRot(cur[i])}
+    return {n,r0,r1,sol,cur}}}
+function wireReach(Wp,cur){const n=Wp.n,on=new Set();const s=Wp.r0*n;if(!(cur[s]&8))return on;const q=[s];on.add(s);
+  while(q.length){const i=q.shift(),r=Math.floor(i/n),c=i%n,m=cur[i];for(const [bit,dr,dc,opp] of [[1,-1,0,4],[2,0,1,8],[4,1,0,1],[8,0,-1,2]]){if(!(m&bit))continue;const nr=r+dr,nc=c+dc;if(nr<0||nr>=n||nc<0||nc>=n)continue;const j=nr*n+nc;if(on.has(j)||!(cur[j]&opp))continue;on.add(j);q.push(j)}}return on}
+function wireUI(title,desc,Wp,onSolve){const n=Wp.n,cur=Wp.cur;const sz=Math.min(340,innerWidth-80),ts=sz/n;
+  const svg=(m,lit)=>{const c=lit?'#ffcf4a':'#7a6a5a',h=ts/2;let p='';if(m&1)p+=`M${h} ${h}V0`;if(m&2)p+=`M${h} ${h}H${ts}`;if(m&4)p+=`M${h} ${h}V${ts}`;if(m&8)p+=`M${h} ${h}H0`;
+    return `<svg width="${ts}" height="${ts}" style="display:block"><path d="${p}" stroke="#1a120a" stroke-width="${ts*0.22}" stroke-linecap="round" fill="none"/><path d="${p}" stroke="${c}" stroke-width="${ts*0.12}" stroke-linecap="round" fill="none"${lit?' style="filter:drop-shadow(0 0 4px #ffb020)"':''}/><circle cx="${h}" cy="${h}" r="${ts*0.09}" fill="${lit?'#ffe08a':'#5a4a3a'}"/></svg>`};
+  openUI(`<h2>${title}</h2><p class="txt">${desc}</p><div style="display:flex;align-items:flex-start;justify-content:center;gap:6px"><div style="font-size:26px;margin-top:${6+Wp.r0*ts+ts/2-17}px">🔋</div>
+    <div id="wg" style="display:grid;grid-template-columns:repeat(${n},${ts}px);background:#2a1d12;border:6px solid #6a4a2a;border-radius:6px"></div><div style="font-size:26px;margin-top:${6+Wp.r1*ts+ts/2-17}px">📟</div></div><p id="wm" class="txt" style="text-align:center"></p>${closeBtn}`,()=>{
+    const draw=()=>{const on=wireReach(Wp,cur);$('wg').innerHTML=cur.map((m,i)=>`<button type="button" data-i="${i}" aria-label="Wire piece" style="padding:0;border:1px solid #3a2a1a;background:#3a2a1c;cursor:pointer;width:${ts}px;height:${ts}px">${svg(m,on.has(i))}</button>`).join('');
+      const end=Wp.r1*n+n-1;if(on.has(end)&&(cur[end]&2)){$('wm').textContent='Power flows!';tone(400,1200,0.5,0.08,'sawtooth');$('wg').onclick=null;setTimeout(()=>{closeUI();onSolve()},800)}};
+    draw();$('wg').onclick=ev=>{const t=ev.target.closest('button');if(!t)return;const i=+t.dataset.i;cur[i]=wRot(cur[i]);tone(700,600,0.04,0.04,'square');draw()}})}
+// ---------- signal flags ----------
+const FLAGD=[
+ (g,w,h)=>{g.fillStyle='#c81e1e';g.fillRect(0,0,w,h);g.fillStyle='#f4f0e0';g.fillRect(w*.35,0,w*.3,h)},
+ (g,w,h)=>{g.fillStyle='#1e3a9a';g.fillRect(0,0,w,h);g.fillStyle='#f4f0e0';g.fillRect(w*.3,h*.3,w*.4,h*.4)},
+ (g,w,h)=>{g.fillStyle='#f0c020';g.fillRect(0,0,w,h/2);g.fillStyle='#1e3a9a';g.fillRect(0,h/2,w,h/2)},
+ (g,w,h)=>{g.fillStyle='#f4f0e0';g.fillRect(0,0,w,h);g.fillStyle='#c81e1e';g.beginPath();g.moveTo(0,0);g.lineTo(w,0);g.lineTo(0,h);g.fill()},
+ (g,w,h)=>{g.fillStyle='#f0c020';g.fillRect(0,0,w,h);g.fillStyle='#111';g.beginPath();g.arc(w/2,h/2,h*.25,0,7);g.fill()},
+ (g,w,h)=>{g.fillStyle='#1e3a9a';g.fillRect(0,0,w,h);g.fillStyle='#f4f0e0';g.fillRect(0,h*.4,w,h*.2);g.fillRect(w*.4,0,w*.2,h)},
+ (g,w,h)=>{for(let i=0;i<5;i++){g.fillStyle=i%2?'#f4f0e0':'#c81e1e';g.fillRect(0,i*h/5,w,h/5)}},
+ (g,w,h)=>{g.fillStyle='#c81e1e';g.fillRect(0,0,w/2,h);g.fillStyle='#f0c020';g.fillRect(w/2,0,w/2,h)},
+ (g,w,h)=>{g.fillStyle='#111';g.fillRect(0,0,w,h);g.fillStyle='#f0c020';g.fillRect(w*.15,h*.15,w*.7,h*.7);g.fillStyle='#111';g.fillRect(w*.35,h*.35,w*.3,h*.3)},
+ (g,w,h)=>{g.fillStyle='#f4f0e0';g.fillRect(0,0,w,h);g.strokeStyle='#1e3a9a';g.lineWidth=h*.2;g.beginPath();g.moveTo(0,0);g.lineTo(w,h);g.moveTo(w,0);g.lineTo(0,h);g.stroke()},
+ (g,w,h)=>{for(let i=0;i<4;i++){g.fillStyle=i%2?'#1e3a9a':'#f0c020';g.fillRect(i*w/4,0,w/4,h)}},
+ (g,w,h)=>{g.fillStyle='#2a8a3a';g.fillRect(0,0,w,h);g.fillStyle='#f4f0e0';g.beginPath();g.moveTo(0,0);g.lineTo(w,h/2);g.lineTo(0,h);g.fill()}];
+const FWORDS=['WAVE','REEF','GULL','MAST','KELP','TIDE','CREW','SAIL','HULL','PORT','DOCK','KNOT','STAR','GALE'];
+function genFlags(){const word=FWORDS[ri(0,FWORDS.length-1)];const letters=[...new Set(word.split(''))];const AB='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').filter(c=>!letters.includes(c));
+  const all=shuffle(letters.concat(shuffle(AB).slice(0,12-letters.length)));return {word,map:all}}// map[i] = letter of design i
+function flagTex(i){return cv(96,64,(g,w,h)=>{FLAGD[i](g,w,h);g.strokeStyle='rgba(0,0,0,.35)';g.lineWidth=2;g.strokeRect(1,1,w-2,h-2)},false)}
+function flagChartTex(){const F=P().flags;return cv(560,460,(c,w,h)=>{c.fillStyle='#e8dcb8';c.fillRect(0,0,w,h);for(let i=0;i<3000;i++){c.fillStyle=`rgba(120,90,40,${rnd(0,.08)})`;c.fillRect(rnd(0,w),rnd(0,h),2,2)}
+  c.fillStyle='#2a1a0a';c.textAlign='center';c.font='900 30px "Frank Ruhl Libre",serif';c.fillText('Signal Flags of the Fleet',w/2,40);
+  F.map.forEach((L,i)=>{const x=40+(i%4)*130,y=70+Math.floor(i/4)*125;c.save();c.translate(x,y);c.fillStyle='#5a3a1a';c.fillRect(-6,0,4,90);FLAGD[i](c,80,54);c.restore();c.strokeStyle='rgba(0,0,0,.4)';c.strokeRect(x,y,80,54);c.font='900 30px "Frank Ruhl Libre",serif';c.fillStyle='#2a1a0a';c.fillText(L,x+40,y+92)})},false)}
+// ---------- linked stone rings ----------
+const RSYM=['☥','☀','☾','👁','🐍','🪶','🌊','🦅'];
+function genRings(n){const tgt=Array.from({length:n},()=>ri(0,7));let cur;do{cur=Array.from({length:n},()=>ri(0,7))}while(cur.some((c,i)=>c===tgt[i])===false&&false||cur.every((c,i)=>c===tgt[i]));return {n,tgt,cur}}
+function ringUI(title,desc,Rg,onSolve){const n=Rg.n,cur=Rg.cur;
+  const names=['Outer','Middle','Inner','Core'].slice(0,n);
+  openUI(`<h2>${title}</h2><p class="txt">${desc}</p><div id="rgv" style="display:flex;justify-content:center;margin:6px 0 10px"></div><div id="rgb" style="display:grid;gap:6px;max-width:420px;margin:0 auto"></div><p id="rgm" class="txt" style="text-align:center"></p>${closeBtn}`,()=>{
+    const draw=()=>{const R=150;let sv=`<svg width="${2*R+20}" height="${2*R+20}" viewBox="${-R-10} ${-R-10} ${2*R+20} ${2*R+20}"><defs><radialGradient id="rgst"><stop offset="0" stop-color="#d8c08a"/><stop offset="1" stop-color="#8a7040"/></radialGradient></defs>`;
+      for(let k=0;k<n;k++){const r=R-k*(R/(n+0.6));sv+=`<circle r="${r}" fill="url(#rgst)" stroke="#4a3418" stroke-width="3"/>`;const rr=r-R/(n+0.6)/2;
+        for(let s=0;s<8;s++){const a=((s-cur[k])/8)*Math.PI*2-Math.PI/2;sv+=`<text x="${(Math.cos(a)*rr).toFixed(1)}" y="${(Math.sin(a)*rr+8).toFixed(1)}" text-anchor="middle" font-size="${22-k*2}">${RSYM[s]}</text>`}}
+      sv+=`<circle r="${R/(n+0.6)*0.6}" fill="#6a5028"/><path d="M0 ${-R-8} l-9 -2 l9 14 l9 -14z" fill="#b8281a"/></svg>`;$('rgv').innerHTML=sv;
+      if(cur.every((c,i)=>c===Rg.tgt[i])){$('rgm').textContent='The rings lock into place with a deep click!';tone(200,400,0.6,0.1,'sawtooth');$('rgb').onclick=null;setTimeout(()=>{closeUI();onSolve()},900)}};
+    $('rgb').innerHTML=names.map((nm,k)=>`<div style="display:flex;gap:6px;align-items:center;justify-content:center"><button class="btn alt" type="button" data-k="${k}" data-d="-1">⟲</button><b style="min-width:110px">${nm} ring</b><button class="btn alt" type="button" data-k="${k}" data-d="1">⟳</button></div>`).join('');
+    $('rgb').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;const k=+b.dataset.k,d=+b.dataset.d;cur[k]=(cur[k]+d+8)%8;if(k+1<n)cur[k+1]=(cur[k+1]-d+8)%8;tone(140,110,0.15,0.08,'triangle');draw()};draw()})}
+const SBUL=[['#e0402a',262],['#f0b020',330],['#3aa040',392],['#2a70e0',440],['#b040c0',523],['#f0f0e0',587]];
+function simonUI(title,desc,seq,onSolve){let round=0,pos=0,busy=true;const n=seq.length;
+  openUI(`<h2>${title}</h2><p class="txt">${desc}</p><div id="smb" style="display:grid;grid-template-columns:repeat(3,90px);gap:16px;justify-content:center;margin:14px 0"></div><p id="smm" class="txt" style="text-align:center;min-height:24px"></p><div style="text-align:center"><button class="btn" id="smgo" type="button">Start</button></div>${closeBtn}`,()=>{
+    $('smb').innerHTML=SBUL.map((b,i)=>`<button type="button" data-i="${i}" style="width:90px;height:90px;border-radius:50%;border:5px solid #6a4a20;background:radial-gradient(circle at 35% 30%,#fff8 0,${b[0]}55 40%,#2a1a10 100%);cursor:pointer;transition:background .1s,box-shadow .1s"></button>`).join('');
+    const bt=i=>$('smb').children[i];
+    const flash=(i,ms)=>{const b=bt(i);if(!b)return;b.style.background=`radial-gradient(circle at 35% 30%,#fff 0,${SBUL[i][0]} 45%,${SBUL[i][0]} 100%)`;b.style.boxShadow=`0 0 30px ${SBUL[i][0]}`;tone(SBUL[i][1],SBUL[i][1],ms/1000*0.9,0.07,'triangle');setTimeout(()=>{if(!bt(i))return;b.style.background=`radial-gradient(circle at 35% 30%,#fff8 0,${SBUL[i][0]}55 40%,#2a1a10 100%)`;b.style.boxShadow=''},ms)};
+    const msg=t=>{if($('smm'))$('smm').innerHTML=t};
+    const play=()=>{busy=true;pos=0;msg(`Watch… (round ${round+1} of ${n})`);const sp=Math.max(330,620-round*25);for(let k=0;k<=round;k++)setTimeout(()=>flash(seq[k],sp*0.7),600+k*sp);setTimeout(()=>{busy=false;msg(`Your turn: repeat ${round+1} light${round?'s':''}.`)},600+(round+1)*sp)};
+    $('smgo').onclick=()=>{round=0;$('smgo').textContent='Start again';play()};
+    $('smb').onclick=e=>{const b=e.target.closest('button');if(!b||busy)return;const i=+b.dataset.i;flash(i,260);
+      if(i!==seq[pos]){busy=true;st.wrong++;tone(160,110,0.4,0.08,'sawtooth');msg('<b>Wrong bulb! The lights go dark. Back to round 1.</b>');round=0;setTimeout(play,1600);return}
+      pos++;if(pos>round){round++;if(round>=n){busy=true;msg('<b>All the bulbs light up together!</b>');setTimeout(()=>{closeUI();onSolve()},900);return}busy=true;setTimeout(play,800)}};
+    msg('Press Start to watch the lights.')})}
+function genJugs(){const minS=Math.min(8,3+LV),maxS=minS+4;for(let t=0;t<5000;t++){const a=ri(3,9),b=ri(a+2,13),tg=ri(1,b-1);if(tg===a)continue;
+    const key=(x,y)=>x+','+y,seen=new Map([[key(0,0),null]]);let q=[[0,0]],found=null;
+    while(q.length&&!found){const nq=[];for(const [x,y] of q){const nx=[[a,y,'Fill A'],[x,b,'Fill B'],[0,y,'Empty A'],[x,0,'Empty B'],[x-Math.min(x,b-y),y+Math.min(x,b-y),'Pour A into B'],[x+Math.min(y,a-x),y-Math.min(y,a-x),'Pour B into A']];
+      for(const [u,v,m] of nx){const k=key(u,v);if(seen.has(k))continue;seen.set(k,[key(x,y),m]);if(u===tg||v===tg){found=k;break}nq.push([u,v])}if(found)break}q=nq}
+    if(!found)continue;const steps=[];let k=found;while(seen.get(k)){steps.unshift(seen.get(k)[1]);k=seen.get(k)[0]}
+    if(steps.length<minS||steps.length>maxS)continue;return {a,b,tg,steps}}return {a:3,b:5,tg:4,steps:['Fill B','Pour B into A','Empty A','Pour B into A','Fill B','Pour B into A']}}
+function jugUI(J,onSolve){const v=[0,0],cap=[J.a,J.b],nm=['A','B'];let moves=0;
+  openUI(`<h2>The counterweight hook</h2><p class="txt">The hook only moves with exactly <b>${J.tg} litres</b> in a bucket. Bucket A holds ${J.a} litres and bucket B holds ${J.b}. They have no marks on them. Use the tap, the drain and pouring.</p><div id="jgv" style="display:flex;justify-content:center;gap:60px;margin:8px 0"></div><p id="jgm" class="txt" style="text-align:center;min-height:22px"></p>${closeBtn}`,()=>{
+    const draw=()=>{$('jgv').innerHTML=[0,1].map(i=>{const H=60+cap[i]*12,w=90,fh=H*v[i]/cap[i];return `<div style="text-align:center"><svg width="${w+20}" height="${H+20}"><path d="M10 10 L${w+10} 10 L${w} ${H+10} L20 ${H+10} Z" fill="#3a3a38" stroke="#8a8a80" stroke-width="3"/><clipPath id="jc${i}"><path d="M10 10 L${w+10} 10 L${w} ${H+10} L20 ${H+10} Z"/></clipPath><rect x="0" y="${H+10-fh}" width="${w+20}" height="${fh}" fill="#3a7ab8" clip-path="url(#jc${i})" opacity=".85"/></svg><div class="txt"><b>Bucket ${nm[i]}</b>: ${v[i]} of ${cap[i]} litres</div><div style="display:grid;gap:4px;margin-top:4px"><button class="btn alt" type="button" data-a="f" data-i="${i}">Fill at the tap</button><button class="btn alt" type="button" data-a="e" data-i="${i}">Empty into the drain</button><button class="btn alt" type="button" data-a="p" data-i="${i}">Pour into ${nm[1-i]}</button><button class="btn" type="button" data-a="h" data-i="${i}">Hang on the hook</button></div></div>`}).join('');$('jgm').textContent='Moves: '+moves};
+    draw();$('jgv').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i,a=b.dataset.a,o=1-i;
+      if(a==='h'){if(v[i]===J.tg){tone(300,600,0.4,0.06,'triangle');closeUI();onSolve()}else{st.wrong++;tone(180,130,0.3,0.06,'sawtooth');draw();$('jgm').textContent=`The hook creaks… but it needs exactly ${J.tg} litres. You have ${v[i]}.`}return}
+      moves++;if(a==='f'){v[i]=cap[i];tone(240,200,0.25,0.04,'sine')}else if(a==='e'){v[i]=0;tone(180,120,0.25,0.04,'sine')}else{const m=Math.min(v[i],cap[o]-v[o]);v[i]-=m;v[o]+=m;tone(300,220,0.2,0.04,'sine')}draw()}})}
+function waterRig(x,z){const g=grp(x,0,z);const wd=vwood(0x5a3a1a,1,.6);const tin=lam({color:0x7a7a74,metalness:.8,roughness:.45});
+  cyl(0.28,0.24,0.75,wd,0,0.375,0,g,32);for(const y of [0.12,0.62])cyl(0.285,0.285,0.04,M.iron||tin,0,y,0,g,32);cyl(0.02,0.02,0.2,M.brass,0.27,0.6,0,g).rotation.z=Math.PI/2;
+  cyl(0.15,0.11,0.26,tin,0.55,0.13,0.15,g,24);cyl(0.19,0.14,0.32,tin,0.55,0.16,-0.3,g,24);
+  cyl(0.05,0.05,2.2,wd,-0.45,1.1,0.3,g,12);bx(0.7,0.08,0.08,wd,-0.15,2.15,0.3,g);cyl(0.008,0.008,0.6,M.iron||tin,0.15,1.85,0.3,g,8);const hk=add(new THREE.Mesh(new THREE.TorusGeometry(0.05,0.012,8,24,Math.PI*1.4),M.brass),g);hk.position.set(0.15,1.52,0.3);solid(g);return g}
+const SPW=480,SPH=340;
+function genSpot(){const O=[],R=(a,b)=>ri(a,b),pc=a=>a[ri(0,a.length-1)];const night=Math.random()<0.4;
+  O.push({t:'sky',night});O.push({t:'hill',x:R(80,200),w:R(260,340),h:R(60,100),c:'#3a5a2a'});O.push({t:'hill',x:R(300,420),w:R(240,320),h:R(50,90),c:'#2e4e24'});
+  O.push({t:'lake',x:R(260,330),y:262,w:R(120,160),h:28,c:'#3a6a9a'});
+  O.push(night?{t:'moon',x:R(330,440),y:R(40,70),r:20,c:'#f0ecd0'}:{t:'sun',x:R(330,440),y:R(40,70),r:22,c:'#f0c040'});
+  for(let k=0;k<2;k++)O.push({t:'cloud',x:R(40+k*150,150+k*150),y:R(30,80),s:R(8,12)/10,c:night?'#8a8aa0':'#f4f4f0'});
+  const hx=R(60,130),hy=200;O.push({t:'house',x:hx,y:hy,w:110,h:70,c:pc(['#c8a878','#b8806a','#d8c8a8'])});O.push({t:'roof',x:hx,y:hy,w:110,c:pc(['#8a2a1a','#4a3a5a','#5a3a1a'])});
+  O.push({t:'chim',x:hx+75,y:hy-50,c:'#6a3a2a'});O.push({t:'door',x:hx+45,y:hy+30,c:pc(['#5a2a10','#2a4a2a','#2a2a5a'])});
+  O.push({t:'win',x:hx+12,y:hy+15,c:night?'#f0d070':'#a8c8e0'});O.push({t:'win',x:hx+78,y:hy+15,c:night?'#f0d070':'#a8c8e0'});
+  O.push({t:'tree',x:R(200,240),y:250,s:1,c:'#2a5a1a'});O.push({t:'tree',x:R(420,455),y:255,s:0.8,c:'#336622'});
+  O.push({t:'boat',x:O[3].x-20,y:255,c:pc(['#c03a2a','#f0f0e0','#2a5aa0'])});
+  for(let k=0;k<3;k++)O.push({t:'bird',x:R(160,300),y:R(40,120)});
+  for(let k=0;k<3;k++)O.push({t:'flower',x:R(20,200),y:R(300,325),c:pc(['#e03a5a','#f0d020','#a040e0'])});
+  O.push({t:'fence',x:R(300,330),y:304,n:R(5,7)});
+  const cand=O.map((o,i)=>i).filter(i=>!['sky','hill','lake','house'].includes(O[i].t));const nd=Math.min(7,3+LV);const di=shuffle(cand).slice(0,nd);
+  const ALT=['#e03a2a','#3a8ae0','#f0d020','#a040e0','#20a060','#202020','#f08020'];
+  const M2=O.map((o,i)=>{if(!di.includes(i))return o;const q=Object.assign({},o);if(q.c&&Math.random()<0.5&&!['bird','fence'].includes(q.t)){q.c=ALT.filter(c=>c!==o.c)[ri(0,5)];q.d='col'}else if(q.t==='fence'){q.n=q.n-2;q.d='n'}else q.gone=1;return q});
+  return {O,M:M2,di}}
+function spotBox(o){switch(o.t){case 'sun':case 'moon':return [o.x-o.r,o.y-o.r,2*o.r,2*o.r];case 'cloud':return [o.x-40*o.s,o.y-20*o.s,80*o.s,36*o.s];case 'roof':return [o.x-8,o.y-48,o.w+16,50];case 'chim':return [o.x,o.y,16,36];case 'door':return [o.x,o.y,22,40];case 'win':return [o.x,o.y,22,20];
+  case 'tree':return [o.x-28*o.s,o.y-95*o.s,56*o.s,95*o.s];case 'boat':return [o.x-25,o.y-40,60,48];case 'bird':return [o.x-12,o.y-8,24,14];case 'flower':return [o.x-8,o.y-16,16,22];case 'fence':return [o.x,o.y-26,o.n*16,30];default:return [0,0,0,0]}}
+function spotDraw(g,L){for(const o of L){if(o.gone)continue;g.save();switch(o.t){
+  case 'sky':{const gr=g.createLinearGradient(0,0,0,SPH);if(o.night){gr.addColorStop(0,'#0e1630');gr.addColorStop(1,'#3a3a5a')}else{gr.addColorStop(0,'#6aa0d8');gr.addColorStop(1,'#e8d8b0')}g.fillStyle=gr;g.fillRect(0,0,SPW,SPH);if(o.night){g.fillStyle='#fff';for(let k=0;k<30;k++){g.fillRect((k*97)%SPW,(k*53)%150,1.5,1.5)}}g.fillStyle='#4a6a30';g.fillRect(0,250,SPW,SPH-250);break}
+  case 'hill':g.fillStyle=o.c;g.beginPath();g.ellipse(o.x,252,o.w/2,o.h,0,Math.PI,0);g.fill();break;
+  case 'lake':g.fillStyle=o.c;g.beginPath();g.ellipse(o.x+o.w/2,o.y+o.h/2,o.w/2,o.h/2,0,0,7);g.fill();break;
+  case 'sun':g.fillStyle=o.c;g.shadowColor=o.c;g.shadowBlur=20;g.beginPath();g.arc(o.x,o.y,o.r,0,7);g.fill();break;
+  case 'moon':g.fillStyle=o.c;g.beginPath();g.arc(o.x,o.y,o.r,0,7);g.fill();g.fillStyle='#0e1630';g.beginPath();g.arc(o.x+9,o.y-5,o.r*0.85,0,7);g.fill();break;
+  case 'cloud':g.fillStyle=o.c;g.globalAlpha=.9;for(const [dx,dy,r] of [[-22,0,14],[0,-8,18],[22,0,14],[0,4,16]]){g.beginPath();g.arc(o.x+dx*o.s,o.y+dy*o.s,r*o.s,0,7);g.fill()}break;
+  case 'house':g.fillStyle=o.c;g.fillRect(o.x,o.y,o.w,o.h);g.strokeStyle='#3a2a1a';g.lineWidth=2;g.strokeRect(o.x,o.y,o.w,o.h);break;
+  case 'roof':g.fillStyle=o.c;g.beginPath();g.moveTo(o.x-8,o.y);g.lineTo(o.x+o.w/2,o.y-46);g.lineTo(o.x+o.w+8,o.y);g.fill();break;
+  case 'chim':g.fillStyle=o.c;g.fillRect(o.x,o.y,16,36);break;
+  case 'door':g.fillStyle=o.c;g.fillRect(o.x,o.y,22,40);g.fillStyle='#d8b040';g.fillRect(o.x+16,o.y+20,3,3);break;
+  case 'win':g.fillStyle=o.c;g.fillRect(o.x,o.y,22,20);g.strokeStyle='#3a2a1a';g.lineWidth=2;g.strokeRect(o.x,o.y,22,20);g.beginPath();g.moveTo(o.x+11,o.y);g.lineTo(o.x+11,o.y+20);g.moveTo(o.x,o.y+10);g.lineTo(o.x+22,o.y+10);g.stroke();break;
+  case 'tree':g.fillStyle='#4a2a14';g.fillRect(o.x-4*o.s,o.y-30*o.s,8*o.s,30*o.s);g.fillStyle=o.c;g.beginPath();g.arc(o.x,o.y-55*o.s,28*o.s,0,7);g.fill();g.beginPath();g.arc(o.x-12*o.s,o.y-72*o.s,18*o.s,0,7);g.arc(o.x+12*o.s,o.y-74*o.s,18*o.s,0,7);g.fill();break;
+  case 'boat':g.fillStyle='#5a3a1a';g.beginPath();g.moveTo(o.x-25,o.y);g.lineTo(o.x+35,o.y);g.lineTo(o.x+25,o.y+8);g.lineTo(o.x-15,o.y+8);g.fill();g.fillRect(o.x+4,o.y-40,2,40);g.fillStyle=o.c;g.beginPath();g.moveTo(o.x+7,o.y-38);g.lineTo(o.x+30,o.y-4);g.lineTo(o.x+7,o.y-4);g.fill();break;
+  case 'bird':g.strokeStyle='#1a1a1a';g.lineWidth=2;g.beginPath();g.moveTo(o.x-10,o.y);g.quadraticCurveTo(o.x-5,o.y-7,o.x,o.y);g.quadraticCurveTo(o.x+5,o.y-7,o.x+10,o.y);g.stroke();break;
+  case 'flower':g.strokeStyle='#2a6a1a';g.lineWidth=2;g.beginPath();g.moveTo(o.x,o.y+6);g.lineTo(o.x,o.y-6);g.stroke();g.fillStyle=o.c;for(let k=0;k<5;k++){g.beginPath();g.arc(o.x+Math.cos(k*1.26)*4,o.y-10+Math.sin(k*1.26)*4,3,0,7);g.fill()}g.fillStyle='#f0e040';g.beginPath();g.arc(o.x,o.y-10,2,0,7);g.fill();break;
+  case 'fence':g.fillStyle='#e8e0d0';for(let k=0;k<o.n;k++)g.fillRect(o.x+k*16,o.y-24,6,26);g.fillRect(o.x-2,o.y-16,o.n*16-4,4);break}g.restore()}}
+function spotTex(L,flip){return cv(SPW,SPH,(g)=>{if(flip){g.translate(SPW,0);g.scale(-1,1)}spotDraw(g,L)},false)}
+function spotUI(S,found,onSolve){const nd=S.di.length;
+  openUI(`<h2>The painting and its reflection</h2><p class="txt">The mirror shows the painting as the artist painted it, but reversed left to right, as mirrors do. Someone has since changed the painting itself. Click on the <b>${nd} differences</b> (on either picture).</p><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><div><div class="txt" style="text-align:center"><b>The painting</b></div><canvas id="spa" width="${SPW}" height="${SPH}" style="width:min(400px,42vw);border:6px solid #8a6a2a;cursor:crosshair"></canvas></div><div><div class="txt" style="text-align:center"><b>The mirror</b></div><canvas id="spb" width="${SPW}" height="${SPH}" style="width:min(400px,42vw);border:6px solid #b8b8b0;cursor:crosshair;filter:saturate(.85) brightness(.95)"></canvas></div></div><p id="spm" class="txt" style="text-align:center"></p>${closeBtn}`,()=>{
+    const draw=()=>{const a=$('spa').getContext('2d'),b=$('spb').getContext('2d');a.setTransform(1,0,0,1,0,0);spotDraw(a,S.O.map((o,i)=>S.di.includes(i)?S.M[i]:o).map((o,i)=>o));
+      // note: painting = modified, mirror = original flipped
+      b.setTransform(-1,0,0,1,SPW,0);spotDraw(b,S.O);
+      for(const i of found){const [x,y,w,h]=spotBox(S.O[i]);for(const [c,fx] of [[a,0],[b,1]]){c.setTransform(1,0,0,1,0,0);c.strokeStyle='#ff2a2a';c.lineWidth=4;c.beginPath();const cx=fx?SPW-(x+w/2):x+w/2;c.ellipse(cx,y+h/2,w/2+8,h/2+8,0,0,7);c.stroke()}}
+      $('spm').textContent=`Found ${found.length} of ${nd}.`};
+    const click=(e,flip)=>{const r=e.target.getBoundingClientRect();let x=(e.clientX-r.left)/r.width*SPW,y=(e.clientY-r.top)/r.height*SPH;if(flip)x=SPW-x;
+      const hit=S.di.find(i=>{if(found.includes(i))return false;const [bx_,by,w,h]=spotBox(S.O[i]);return x>=bx_-10&&x<=bx_+w+10&&y>=by-10&&y<=by+h+10});
+      if(hit!==undefined){found.push(hit);tone(700,1000,0.15,0.05,'triangle');draw();if(found.length>=nd){$('spm').innerHTML='<b>All the differences found! Something clicks behind the painting.</b>';setTimeout(()=>{closeUI();onSolve()},1000)}}else{tone(200,160,0.12,0.04,'square')}};
+    $('spa').onclick=e=>click(e,0);$('spb').onclick=e=>click(e,1);draw()},'wide')}
 // ---------- player name + leaderboard ----------
 // LB backend: filled in when a shared server (Firebase) is connected. Until then the board shows only this player.
 const LB={ready:false,submit:null,top:null};
