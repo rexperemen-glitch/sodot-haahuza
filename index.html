@@ -2643,8 +2643,8 @@ function room16(){const cr=st.cr;W=cr.w;D=cr.d;shell({walls:{all:cr.walls},floor
       lockUI('Locked chest',`A lock with ${code.length} number wheels.`,code.length,code,()=>{st.f['ch'+i]=1;tween(lid.rotation,'x',-1.2,1);tone(400,700,0.3,0.06,'triangle');setTimeout(inside,700)})})}})}
 function customHints(){const cr=st.cr;return [cr.hint||'Read every note in this room. The answers are hidden in them.','Locked chests may hold the next clue. Look at every item.',cr.code?'The door code is '+cr.code+'.':'The door is not locked.']}
 function enterCustom(cr,edit){if(!st.custom)SAVED=st;const k=keepK();st=newGame(1);Object.assign(st,k);st.room=15;st.custom=1;st.cr=JSON.parse(JSON.stringify(cr));st.cr.edit=!!edit;ROOMS[15]=cr.name;
-  W=cr.w;D=cr.d;Object.assign(st,{x:W/2,z:D-0.8,yaw:0,pitch:0});fromHome=false;closeUI();$('intro').classList.remove('show');setup();st.phase='play';document.body.classList.toggle('building',!!edit);bbarDraw();
-  toast(edit?'🛠 Build mode: look at a spot and click “Add item”. R = rotate, G = move here, X = delete, T = edit text.':'Find the way out of “'+cr.name+'”!')}
+  W=cr.w;D=cr.d;Object.assign(st,{x:W/2,z:D-0.8,yaw:0,pitch:0});fromHome=false;closeUI();$('intro').classList.remove('show');setup();st.phase='play';document.body.classList.toggle('building',!!edit);bbarDraw();if(edit&&document.exitPointerLock)document.exitPointerLock();
+  toast(edit?'🛠 Build mode! Press M for the AI builder, N to add an item. The mouse is free, so you can click the buttons below.':'Find the way out of “'+cr.name+'”!')}
 function exitCustom(home){if(!st.custom)return;const me=st;st=SAVED||me;SAVED=null;if(ghost)setGhost(false);document.body.classList.remove('building');ROOMS.length=15;if(home!==false){setup();goHome()}}
 function customDone(){const cr=st.cr;toast('🎉 You escaped from “'+cr.name+'”!');tone(500,1000,0.6,0.1,'triangle');setTimeout(()=>exitCustom(),1800)}
 function buildTarget(){ray.setFromCamera(CENTER,cam);const hs=ray.intersectObjects(G.children,true);for(const h of hs){let o=h.object;while(o&&o!==G){if(o.userData&&o.userData.ci!==undefined)return o.userData.ci;o=o.parent}}return -1}
@@ -2668,12 +2668,12 @@ function roomSetUI(){const cr=st.cr;openUI(`<h2>⚙ Room settings</h2><div style
     cr.name=$('rsn').value.trim()||'My room';cr.walls=$('rsw').value;cr.floor=$('rsf').value;const [w,d]=$('rss').value.split('x').map(Number);cr.w=w;cr.d=d;cr.code=c;cr.hint=$('rsh').value;ROOMS[15]=cr.name;
     cr.items.forEach(it=>{if(it.x!==undefined){it.x=Math.min(w-0.5,it.x);it.z=Math.min(d-0.5,it.z)}else it.along=Math.min((it.side==='N'||it.side==='S'?w:d)-0.6,it.along)});W=w;D=d;st.x=Math.min(st.x,W-0.4);st.z=Math.min(st.z,D-0.4);closeUI();crChanged();hud();toast('Room saved.')}})}
 function bbarDraw(){const b=$('bbar');if(!b)return;if(!(st&&st.custom&&st.cr&&st.cr.edit)){b.style.display='none';return}b.style.display='flex';
-  b.innerHTML=`<b style="color:#f0d890">🛠 ${escH(st.cr.name)}</b><button type="button" data-a="ai" style="background:#3a2a6a">🤖 AI build</button><button type="button" data-a="add">➕ Add item</button><button type="button" data-a="set">⚙ Room</button><button type="button" data-a="ghost">👻 Ghost</button><button type="button" data-a="test">▶ Test play</button><button type="button" data-a="exit">💾 Save & exit</button><span style="opacity:.8;font-size:12px">R rotate · G move here · X delete · T edit text</span>`}
+  b.innerHTML=`<b style="color:#f0d890">🛠 ${escH(st.cr.name)}</b><button type="button" data-a="ai" style="background:#3a2a6a">🤖 AI build</button><button type="button" data-a="add">➕ Add item</button><button type="button" data-a="set">⚙ Room</button><button type="button" data-a="ghost">👻 Ghost</button><button type="button" data-a="test">▶ Test play</button><button type="button" data-a="exit">💾 Save & exit</button><span style="opacity:.85;font-size:12px">Keys: M = AI build · N = add · O = room · P = test · R rotate · G move here · X delete · T edit text</span>`}
 function bbarClick(a){if(!st.custom)return;if(a==='add')addItemUI();if(a==='ai')aiUI();if(a==='set')roomSetUI();if(a==='ghost')setGhost(!ghost);if(a==='exit'){storeRoom(st.cr);exitCustom()}
   if(a==='test'){storeRoom(st.cr);const cr=st.cr;cr.edit=false;st.f={};document.body.classList.remove('building');buildRoom();bbarDraw();hud();Object.assign(st,{x:W/2,z:D-0.8,yaw:0});toast('Test play! Press ESC → “Back to building” to keep editing.')}}
 function rebuildFromTest(){st.cr.edit=true;st.f={};document.body.classList.add('building');buildRoom();bbarDraw();hud()}
-addEventListener('keydown',e=>{if(!st||!st.custom||!st.cr||!st.cr.edit||st.phase!=='play')return;if(e.target&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;const k=e.code;if(!['KeyR','KeyG','KeyX','Delete','KeyT','KeyN'].includes(k))return;e.preventDefault();e.stopImmediatePropagation();
-  if(k==='KeyN')return addItemUI();const i=buildTarget();if(i<0)return toast('Look at an item first.');const it=st.cr.items[i];
+addEventListener('keydown',e=>{if(!st||!st.custom||!st.cr||!st.cr.edit||st.phase!=='play')return;if(e.target&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;const k=e.code;if(!['KeyR','KeyG','KeyX','Delete','KeyT','KeyN','KeyM','KeyO','KeyP'].includes(k))return;e.preventDefault();e.stopImmediatePropagation();
+  if(k==='KeyN')return addItemUI();if(k==='KeyM')return aiUI();if(k==='KeyO')return roomSetUI();if(k==='KeyP')return bbarClick('test');const i=buildTarget();if(i<0)return toast('Look at an item first.');const it=st.cr.items[i];
   if(k==='KeyR'){if(it.x!==undefined){it.ry=+(((it.ry||0)+Math.PI/4)%(Math.PI*2)).toFixed(3);crChanged()}else toast('Wall items face the room already.')}
   if(k==='KeyG'){const pp=placePoint();if(it.x!==undefined){it.x=pp.x;it.z=pp.z}else{it.side=pp.side;it.along=pp.along}crChanged()}
   if(k==='KeyX'||k==='Delete'){st.cr.items.splice(i,1);crChanged();toast('Deleted.')}
@@ -2816,7 +2816,7 @@ document.addEventListener('pointerlockchange',()=>{const was=locked;locked=docum
 const look=(mx,my,k)=>{st.yaw-=mx*k;st.pitch=Math.max(-1.4,Math.min(1.4,st.pitch-my*k))};
 let mx=-1,my=-1;
 let overUI=false;
-document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;overUI=!!(e.target&&e.target.closest&&e.target.closest('#bar,#prompt,.tl'));if(!overUI&&st&&st.phase==='play'&&!isTouch&&Math.abs(e.movementX)<250&&Math.abs(e.movementY)<250)look(e.movementX,e.movementY,locked?0.0024:0.0035)});
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;overUI=!!(e.target&&e.target.closest&&e.target.closest('#bar,#prompt,.tl,#bbar'));if(!overUI&&st&&st.phase==='play'&&!isTouch&&Math.abs(e.movementX)<250&&Math.abs(e.movementY)<250)look(e.movementX,e.movementY,locked?0.0024:0.0035)});
 document.addEventListener('mouseleave',()=>{mx=-1});
 const joy={id:null,x:0,y:0,dx:0,dy:0},lk={id:null,x:0,y:0};
 const lockMouse=()=>{try{const p=canvas.requestPointerLock();if(p&&p.catch)p.catch(()=>{})}catch(_){}};
@@ -2824,7 +2824,7 @@ function act(){if(!(st&&st.phase==='play'&&target))return;const s=st.sel;
   if(s){const fn=target.acc&&target.acc[s];if(fn)return fn();toast(`${ITEMS[s].n} That does not help here.`);select(null);return}target.use()}
 canvas.addEventListener('pointerdown',e=>{
   if(!st||st.phase!=='play')return;
-  if(e.pointerType==='mouse'){if(!locked)lockMouse();if(e.button===2){if(st.sel)dropHeld();else toast('You have nothing in your hand.');return}if(e.button===0){if(target&&target.take&&!st.sel)takeAct();else if(target)act()}return}
+  if(e.pointerType==='mouse'){if(!locked&&!(st.custom&&st.cr&&st.cr.edit))lockMouse();if(e.button===2){if(st.sel)dropHeld();else toast('You have nothing in your hand.');return}if(e.button===0){if(target&&target.take&&!st.sel)takeAct();else if(target)act()}return}
   if(e.clientX<innerWidth/2&&joy.id===null){joy.id=e.pointerId;joy.x=e.clientX;joy.y=e.clientY;joy.dx=joy.dy=0}
   else if(lk.id===null){lk.id=e.pointerId;lk.x=e.clientX;lk.y=e.clientY}
 });
