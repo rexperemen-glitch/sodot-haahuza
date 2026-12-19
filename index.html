@@ -2672,7 +2672,7 @@ function bbarDraw(){const b=$('bbar');if(!b)return;if(!(st&&st.custom&&st.cr&&st
 function bbarClick(a){if(!st.custom)return;if(a==='add')addItemUI();if(a==='ai')aiUI();if(a==='set')roomSetUI();if(a==='ghost')setGhost(!ghost);if(a==='exit'){storeRoom(st.cr);exitCustom()}
   if(a==='test'){storeRoom(st.cr);const cr=st.cr;cr.edit=false;st.f={};document.body.classList.remove('building');buildRoom();bbarDraw();hud();Object.assign(st,{x:W/2,z:D-0.8,yaw:0});toast('Test play! Press ESC → “Back to building” to keep editing.')}}
 function rebuildFromTest(){st.cr.edit=true;st.f={};document.body.classList.add('building');buildRoom();bbarDraw();hud()}
-addEventListener('keydown',e=>{if(!st||!st.custom||!st.cr||!st.cr.edit||st.phase!=='play')return;if(e.target&&e.target.tagName==='INPUT')return;const k=e.code;if(!['KeyR','KeyG','KeyX','Delete','KeyT','KeyN'].includes(k))return;e.preventDefault();e.stopImmediatePropagation();
+addEventListener('keydown',e=>{if(!st||!st.custom||!st.cr||!st.cr.edit||st.phase!=='play')return;if(e.target&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;const k=e.code;if(!['KeyR','KeyG','KeyX','Delete','KeyT','KeyN'].includes(k))return;e.preventDefault();e.stopImmediatePropagation();
   if(k==='KeyN')return addItemUI();const i=buildTarget();if(i<0)return toast('Look at an item first.');const it=st.cr.items[i];
   if(k==='KeyR'){if(it.x!==undefined){it.ry=+(((it.ry||0)+Math.PI/4)%(Math.PI*2)).toFixed(3);crChanged()}else toast('Wall items face the room already.')}
   if(k==='KeyG'){const pp=placePoint();if(it.x!==undefined){it.x=pp.x;it.z=pp.z}else{it.side=pp.side;it.along=pp.along}crChanged()}
@@ -2786,7 +2786,7 @@ $('snd').onclick=()=>{soundOn=!soundOn;if(master)master.gain.value=soundOn?1:0;$
 const keys={};let locked=false,drag=false,target=null,targetHit=null;
 function takeAct(){if(!(st&&st.phase==='play'&&target))return;if(target.take)target.take();else toast('You cannot pick this up.')}
 const isTouch=matchMedia('(pointer:coarse)').matches;if(isTouch)document.body.classList.add('touch');
-addEventListener('keydown',e=>{if(!st)return;if(e.target&&e.target.tagName==='INPUT'){if(e.code==='Enter'){const b=$('shop-go');if(b)b.click()}return}if(st.phase==='ui'){if(e.code==='Escape'||e.code==='KeyE'||(e.code==='KeyI'&&$('uic').dataset.inv))closeUI();return}
+addEventListener('keydown',e=>{if(!st)return;if(e.target&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)){if(e.code==='Enter'&&e.target.tagName==='INPUT'){const b=$('shop-go');if(b)b.click()}return}if(st.phase==='ui'){if(e.code==='Escape'||e.code==='KeyE'||(e.code==='KeyI'&&$('uic').dataset.inv))closeUI();return}
   if(st.phase==='play'){if(e.code==='Escape'){pauseMenu();return}
     if(e.code==='KeyI'||e.code==='Tab'){e.preventDefault();invUI();return}
     if(e.code==='KeyF'){takeAct();return}
