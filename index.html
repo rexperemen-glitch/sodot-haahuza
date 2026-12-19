@@ -2736,7 +2736,7 @@ function aiClean(o,cr){if(!o||typeof o!=='object')throw new Error('bad');const s
     if(n.t==='note')n.text=String(it.text||'').slice(0,600);if(n.t==='lockchest'){n.code=/^\d{3,6}$/.test(String(it.code||''))?String(it.code):'';n.inside=String(it.inside||'').slice(0,600)}out.items.push(n)}
   return out}
 function aiUI(){if(!st.custom||!st.cr)return;
-  if(!SAMPLE)return note('🤖 AI builder','<p class="txt">The AI builder works in the Claude version of the game (on claude.ai), where Claude itself designs the room. On the GitHub site it cannot reach the AI.</p>');
+  if(!SAMPLE)return note('🤖 AI builder','<p class="txt">The AI builder works in the Claude version of the game (on claude.ai), where Claude itself designs the room. On the GitHub site it uses Google Gemini, after the game is connected to Firebase.</p>');
   openUI(`<h2>🤖 Build with AI</h2><p class="txt">Describe the room: the style, what stands where, and the puzzles you want. You can write in Hebrew. Afterwards you can still move (G), rotate (R), delete (X) and edit (T) everything.</p>
   <textarea id="aid" maxlength="1500" placeholder="For example: a pirate library with a ship wheel on the west wall, a locked chest in the middle, a riddle about counting candles that opens the chest, and inside the chest a cipher that gives the door code" style="width:100%;height:150px;font:16px Rubik,Arial;padding:8px;box-sizing:border-box"></textarea>
   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn" id="ainew" type="button">✨ Make a new room</button><button class="btn alt" id="aiadd" type="button">➕ Add to this room</button></div><p id="aim" class="txt" style="min-height:22px"></p>${closeBtn}`,()=>{
@@ -2759,7 +2759,7 @@ function customItem(it){const g=grp(it.x,0,it.z,it.ry||0);const cl=(v,a,b,d)=>Ma
 const PARTS_SPEC=`An item is built from simple shapes. Item: {"t":"custom","name":string,"text":string (what the player reads when inspecting it; may hold a clue),"x":number,"z":number,"ry":radians,"parts":[...]} with at most 40 parts.
 Part: {"shape":"box"|"cyl"|"sphere"|"cone"|"torus"|"plane","x","y","z" (metres, relative to the item's base centre on the floor, y up),"rx","ry","rz" (radians),"color":"#rrggbb","mat":"wood"|"metal"|"gold"|"stone"|"glass"|"fabric"|"paper"|"glow"|"plain"}.
 Sizes: box w,h,d; cyl r (bottom radius), r2 (top radius), h; sphere r; cone r,h; torus r and t (tube thickness); plane w,h. Shapes are centred on their x,y,z, so a box of height h standing on the floor has y=h/2. Use realistic sizes (a chair seat is about 0.45 m high, a table 0.75 m). Build recognisable, detailed objects with many parts.`;
-function aiItemUI(){if(!SAMPLE)return note('🤖 AI item','<p class="txt">The AI works in the Claude version of the game (claude.ai).</p>');const pp=placePoint();
+function aiItemUI(){if(!SAMPLE)return note('🤖 AI item','<p class="txt">The AI works in the Claude version of the game (claude.ai), or on the GitHub site with Google Gemini after the game is connected to Firebase.</p>');const pp=placePoint();
   openUI(`<h2>✨ Invent a new item with AI</h2><p class="txt">Describe any object, and Claude builds it from shapes. It appears where you are looking. You can write in Hebrew.</p><textarea id="aii" maxlength="600" placeholder="For example: a brass skull lamp with a green glowing eye, or a dragon statue on a stone base" style="width:100%;height:100px;font:16px Rubik,Arial;padding:8px;box-sizing:border-box"></textarea><button class="btn" id="aiig" type="button">✨ Create it</button><p id="aiim" class="txt" style="min-height:22px"></p>${closeBtn}`,()=>{
     let busy=false;$('aiig').onclick=async()=>{const d=$('aii').value.trim();if(d.length<3||busy)return;busy=true;$('aiig').disabled=true;$('aiim').textContent='🤖 Claude is building it…';
       try{const v=await SAMPLE.json(`Design ONE 3D object for an old 1900s escape-room mansion. Answer with JSON only.\n${PARTS_SPEC}\nAnswer with just the item object (x, z, ry can be 0). The object (may be in Hebrew; write name and text in English): ${d}`,{modelTier:'complex'});
@@ -2801,9 +2801,14 @@ $('lbg').onclick=()=>{initAudio();lbUI()};
 const FB_CONFIG=null;
 let FBU=null,FBDB=null;
 function loadJS(u){return new Promise((ok,no)=>{const sc=document.createElement('script');sc.src=u;sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)})}
+// Gemini through Firebase AI Logic: used for the AI builder when Claude is not available (GitHub site)
+async function geminiInit(){if(SAMPLE)return;try{const V='https://www.gstatic.com/firebasejs/13.5.1/';const A=await import(V+'firebase-app.js');const AI=await import(V+'firebase-ai.js');
+  const app=A.initializeApp(FB_CONFIG,'gemini');const ai=AI.getAI(app,{backend:new AI.GoogleAIBackend()});const names=['gemini-3-flash','gemini-2.5-flash','gemini-flash-latest'];
+  SAMPLE={gemini:1,json:async p=>{let err;for(const m of names){try{const md=AI.getGenerativeModel(ai,{model:m,generationConfig:{responseMimeType:'application/json'}});const r=await md.generateContent(p);let t=r.response.text().trim().replace(/^```(json)?/,'').replace(/```$/,'');names.splice(0,names.indexOf(m));return JSON.parse(t)}catch(e){err=e}}throw err}};
+}catch(e){console.warn('Gemini not available',e)}}
 async function fbInit(){if(!FB_CONFIG)return;const V='https://www.gstatic.com/firebasejs/10.12.2/';
   try{await loadJS(V+'firebase-app-compat.js');await loadJS(V+'firebase-auth-compat.js');await loadJS(V+'firebase-firestore-compat.js')}catch(e){return}
-  firebase.initializeApp(FB_CONFIG);FBDB=firebase.firestore();const gb=$('gsign');gb.style.display='';
+  firebase.initializeApp(FB_CONFIG);FBDB=firebase.firestore();geminiInit();const gb=$('gsign');gb.style.display='';
   LB.ready=true;
   LB.submit=(name,score,rooms)=>{if(!FBU)return;FBDB.collection('scores').doc(FBU.uid).set({name:String(name).slice(0,16),score:score|0,rooms:rooms|0,at:Date.now()}).catch(()=>{})};
   LB.top=async()=>{const q=await FBDB.collection('scores').orderBy('score','desc').limit(500).get();return q.docs.map(d=>d.data())};
