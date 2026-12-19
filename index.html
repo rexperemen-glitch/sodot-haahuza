@@ -13,6 +13,7 @@
 html,body{margin:0;height:100%;overflow:hidden;background:#140d08;font:16px/1.5 Rubik,Arial,sans-serif;color:var(--ink)}
 canvas{display:block;width:100%;height:100%;touch-action:none;cursor:none}
 #hud{position:fixed;inset:0;pointer-events:none}
+body.ghost #cvig{display:block;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 50%,rgba(120,180,255,.28) 100%)}
 body.cine #hud,body.cine #ui{display:none!important}#cfade{position:fixed;inset:0;background:radial-gradient(circle at 50% 55%,#ffd9a0 0,#c87a30 35%,#1a0c04 100%);opacity:0;pointer-events:none;z-index:60;transition:opacity .5s}#cskip{display:none;position:fixed;bottom:22px;right:24px;z-index:61;color:#e8dcc0;font:600 15px Georgia,serif;opacity:.75;background:rgba(0,0,0,.35);padding:6px 12px;border-radius:8px;cursor:pointer;border:1px solid #8a7040}body.cine #cskip{display:block}#cvig{display:none;position:fixed;inset:0;pointer-events:none;z-index:59;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 45%,rgba(10,30,25,.55) 100%)}body.cine #cvig{display:block}
 .plate{background:linear-gradient(#6e3d1d,#4a2812);color:#f6e7c6;border:2px solid var(--brass);border-radius:10px;box-shadow:0 4px 14px rgba(0,0,0,.45)}
 .panel{position:absolute;top:12px;right:12px;padding:8px 12px;max-width:min(380px,calc(100% - 150px))}
@@ -161,7 +162,7 @@ button:focus-visible{outline:3px solid #ffcf5a;outline-offset:2px}
 
 <div class="ov show home" id="intro">
   <canvas class="hbg" id="hbg" aria-hidden="true"></canvas>
-  <div class="htop"><span class="chip" id="hcoins">🪙 0</span><span class="chip vip" id="vipl"></span><span style="flex:1"></span><button class="chip" id="gsign" type="button" style="display:none">Sign in with Google</button><button class="chip" id="hsnd" type="button" aria-label="Sound">🔊</button></div>
+  <div class="htop"><span class="chip" id="hcoins">🪙 0</span><span class="chip vip" id="vipl"></span><span style="flex:1"></span><button class="chip" id="hadmin" type="button" style="display:none">🛡 Admin</button><button class="chip" id="gsign" type="button" style="display:none">Sign in with Google</button><button class="chip" id="hsnd" type="button" aria-label="Sound">🔊</button></div>
   <div class="hmain">
     <p class="hsub">Escape game · 1900</p>
     <h1 class="htitle">Secrets of the Mansion</h1>
@@ -2179,7 +2180,7 @@ function shopUI(){if(!st||(st.phase!=='play'&&st.phase!=='ui'&&!fromHome))return
   ${closeBtn}</div>`,()=>{
     $('shop-ans').onclick=()=>{if(atHome)return;const l=hintList();if(!pay(100))return;st.rbought=st.room;note('The answer',`<p class="txt">${l[l.length-1]}</p>`)};
     $('shop-room').onclick=()=>{if(atHome||(st.phase!=='ui'&&st.phase!=='play'))return;if(!pay(300))return;st.rbought=st.room;closeUI();toast('Room solved!');setTimeout(()=>{if(st.phase==='play')openDoor()},300)};
-    $('shop-go').onclick=()=>{const v=$('shop-code').value.trim().toUpperCase();if(!v)return;const now=Date.now();if((st.codeWait||0)>now){toast(`Wait ${Math.ceil((st.codeWait-now)/1000)} more seconds before trying another code.`);return}
+    $('shop-go').onclick=async()=>{const v=$('shop-code').value.trim().toUpperCase();if(!v)return;if(await isAdminCode(v)){st.admin=true;$('shop-code').value='';closeUI();toast('🛡 Admin unlocked! Open it from the pause menu (ESC) or the home screen.');menuLabels();return}const now=Date.now();if((st.codeWait||0)>now){toast(`Wait ${Math.ceil((st.codeWait-now)/1000)} more seconds before trying another code.`);return}
       const hv=codeHash(v),bonus={1704263743:10,3065318107:50,3049405056:100,3045254410:200,246759387:300}[hv],known=bonus||hv===3343338381||hv===850451174;st.usedCodes=st.usedCodes||{};
       if(!known){st.codeWait=now+10000;toast('Wrong code. You can try again in 10 seconds.');$('shop-code').value='';const b=$('shop-go');b.disabled=true;let n=10;const iv=setInterval(()=>{n--;if(!$('shop-go'))return clearInterval(iv);b.textContent=n>0?n+'…':'Activate';if(n<=0){b.disabled=false;clearInterval(iv)}},1000);b.textContent='10…';return}
       if(st.usedCodes[hv]){toast('This code was already used. Each code works only once.');$('shop-code').value='';return}st.usedCodes[hv]=1;
@@ -2188,7 +2189,7 @@ function shopUI(){if(!st||(st.phase!=='play'&&st.phase!=='ui'&&!fromHome))return
     setTimeout(()=>{try{$('shop-code').blur()}catch(e){}},0);
   })}
 $('shopb').onclick=()=>{if(st&&st.phase==='play')shopUI()};
-function keepK(){return {pts:st.pts||0,inf:!!st.inf,usedCodes:st.usedCodes||{},maxLevel:Math.max(st.maxLevel||1,st.level||1),vipUntil:st.vipUntil||0,vipDay:st.vipDay||'',codeWait:st.codeWait||0,miss:st.miss,name:st.name||'',score:st.score||0,rooms:st.rooms||0}}
+function keepK(){return {pts:st.pts||0,inf:!!st.inf,usedCodes:st.usedCodes||{},maxLevel:Math.max(st.maxLevel||1,st.level||1),vipUntil:st.vipUntil||0,vipDay:st.vipDay||'',codeWait:st.codeWait||0,miss:st.miss,name:st.name||'',score:st.score||0,rooms:st.rooms||0,admin:!!st.admin}}
 const dayKey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 function vipTick(){if(!st||!st.vipUntil||Date.now()>st.vipUntil)return;const d=dayKey();if(st.vipDay===d)return;st.vipDay=d;st.pts=(st.pts||0)+300;try{hud()}catch(e){}toast('⭐ VIP: You got your 300 daily coins!');try{menuLabels()}catch(e){}}
 setInterval(vipTick,60000);
@@ -2581,6 +2582,30 @@ function cineTick(dt,now){const c=cine;if(!c.t0)c.t0=now;c.t=(now-c.t0)/1000;con
   if(c.t>=8.0&&st.phase==='cine')endCine()}
 $('cskip').onclick=()=>endCine();
 addEventListener('keydown',e=>{if(st&&st.phase==='cine'&&(e.code==='Space'||e.code==='Escape'||e.code==='Enter')){e.preventDefault();endCine()}});
+// ---------- admin (password checked by SHA-256 only) ----------
+const ADMIN_H='498cf1c82a3c9ca0fb07c1b7fe52c307ea768a99540248ccfbed020bfe12b79b';
+async function isAdminCode(v){try{if(!crypto||!crypto.subtle)return false;const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('mansion-admin:'+v));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')===ADMIN_H}catch(e){return false}}
+let ghost=false,adminFast=false,adminFreeze=false;
+function setGhost(v){ghost=v;document.body.classList.toggle('ghost',v);toast(v?'👻 Ghost mode: fly through walls. Space = up, C = down.':'Ghost mode off.');if(!v&&st){st.x=Math.min(W-0.35,Math.max(0.35,st.x));st.z=Math.min(D-0.35,Math.max(0.35,st.z));st.gy=0}}
+function adminUI(){if(!st.admin)return;const atHome=fromHome;
+  openUI(`<h2>🛡 Admin panel</h2><p class="txt">Only you can open this. ${atHome?'Start a room to use the room tools.':ROOMS[st.room]+' · level '+(st.level||1)}</p>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+  <button class="btn ${ghost?'':'alt'}" id="ad-ghost" type="button">👻 Ghost mode: ${ghost?'on':'off'}</button>
+  <button class="btn ${adminFast?'':'alt'}" id="ad-fast" type="button">⚡ Super speed: ${adminFast?'on':'off'}</button>
+  <button class="btn ${adminFreeze?'':'alt'}" id="ad-frz" type="button">⏸ Freeze the timer: ${adminFreeze?'on':'off'}</button>
+  <button class="btn ${st.inf?'':'alt'}" id="ad-inf" type="button">🪙 Infinite coins: ${st.inf?'on':'off'}</button>
+  <button class="btn alt" id="ad-ans" type="button">🔑 Show the answer now</button>
+  <button class="btn alt" id="ad-solve" type="button">🚪 Solve this room</button>
+  </div><h3 style="margin:14px 0 6px">Jump to any room</h3><div id="ad-rooms" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">${ROOMS.map((r,i)=>`<button class="btn alt" type="button" data-r="${i}" style="font-size:13px;padding:6px">${Math.floor(i/3)+1}·${r.replace(/^The /,'')}</button>`).join('')}</div>
+  <p class="txt" style="font-size:13px;opacity:.8;margin-top:10px">Watching other players live and building new rooms need the online server (Firebase). They will be added once it is connected.</p>${closeBtn}`,()=>{
+    const re=()=>{closeUI();adminUI()};
+    $('ad-ghost').onclick=()=>{if(atHome)return toast('Start a room first.');setGhost(!ghost);re()};
+    $('ad-fast').onclick=()=>{adminFast=!adminFast;re()};$('ad-frz').onclick=()=>{adminFreeze=!adminFreeze;re()};
+    $('ad-inf').onclick=()=>{st.inf=!st.inf;hud();re()};
+    $('ad-ans').onclick=()=>{if(atHome)return;const l=hintList();note('The answer',`<p class="txt">${l[l.length-1]}</p>`)};
+    $('ad-solve').onclick=()=>{if(atHome)return;st.rbought=st.room;closeUI();toast('Room solved (admin).');setTimeout(()=>{if(st.phase==='play')openDoor()},300)};
+    $('ad-rooms').onclick=e=>{const b=e.target.closest('button');if(!b)return;const R_=+b.dataset.r,L=Math.floor(R_/3)+1;const k=keepK();st=newGame(L);st.room=R_;Object.assign(st,START[R_],k);st.rh0=0;st.rw0=0;st.rt0=0;fromHome=false;closeUI();$('intro').classList.remove('show');setup();st.phase='play';menuLabels();toast('Admin: '+ROOMS[R_])};
+  },'wide')}
 // ---------- player name + leaderboard ----------
 // LB backend: filled in when a shared server (Firebase) is connected. Until then the board shows only this player.
 const LB={ready:false,submit:null,top:null};
@@ -2641,7 +2666,7 @@ addEventListener('keydown',e=>{if(!st)return;if(e.target&&e.target.tagName==='IN
     if(e.code==='KeyI'||e.code==='Tab'){e.preventDefault();invUI();return}
     if(e.code==='KeyF'){takeAct();return}
     if(e.code==='KeyB'){shopUI();return}
-    if(e.code==='Space'){e.preventDefault();jump();return}
+    if(e.code==='Space'){e.preventDefault();keys.Space=true;jump();return}
     if(e.code==='KeyR'){if(st.sel){select(null);toast('The item went back to the bag.')}return}
     if(e.code==='KeyQ'){if(st.sel)dropHeld();else toast('You have nothing in your hand.');return}
     const d=/^Digit([1-9])$/.exec(e.code);if(d){const id=st.inv[+d[1]-1];if(id)select(st.sel===id?null:id);return}}
@@ -2652,8 +2677,8 @@ function pauseMenu(){
   openUI(`<h2>Game paused</h2><p>${ROOMS[st.room]} · ${fmt(st.t)}</p><div style="display:grid;gap:8px;max-width:320px;margin:0 auto">
   <button class="btn" id="pm-go" type="button">Keep playing</button><button class="btn alt" id="pm-hint" type="button">Get a hint (adds a minute)</button><button class="btn alt" id="pm-shop" type="button">Shop (🪙 ${st.inf?'∞':(st.pts||0)})</button>
   <button class="btn alt" id="pm-snd" type="button">Sound: ${soundOn?'on':'off'}</button><button class="btn alt" id="pm-hq" type="button">Quality: ${HQ?'high':'normal'}</button>
-  <button class="btn alt" id="pm-home" type="button">🏠 Home screen</button><button class="btn alt" id="pm-new" type="button">New game</button></div>`,()=>{
-    $('pm-home').onclick=goHome;
+  ${st.admin?'<button class="btn" id="pm-admin" type="button" style="background:#4a2a6a">🛡 Admin panel</button>':''}<button class="btn alt" id="pm-home" type="button">🏠 Home screen</button><button class="btn alt" id="pm-new" type="button">New game</button></div>`,()=>{
+    $('pm-home').onclick=goHome;if($('pm-admin'))$('pm-admin').onclick=()=>{closeUI();adminUI()};
     $('pm-go').onclick=closeUI;$('pm-hint').onclick=hint;$('pm-shop').onclick=shopUI;
     $('pm-snd').onclick=()=>{$('snd').click();$('pm-snd').textContent='Sound: '+(soundOn?'on':'off')};
     $('pm-hq').onclick=()=>{setHQ(!HQ);$('pm-hq').textContent='Quality: '+(HQ?'high':'normal')};
@@ -2697,9 +2722,10 @@ function step(dt){
   if(!locked&&!isTouch&&mx>=0&&!overUI){const z=innerWidth*0.12;if(mx<z)st.yaw+=2.2*dt*(1-mx/z);else if(mx>innerWidth-z)st.yaw-=2.2*dt*(1-(innerWidth-mx)/z);const zy=innerHeight*0.1;if(my<zy)st.pitch=Math.min(1.4,st.pitch+1.2*dt*(1-my/zy));else if(my>innerHeight-zy)st.pitch=Math.max(-1.4,st.pitch-1.2*dt*(1-(innerHeight-my)/zy))}
   if(joy.id!==null){f-=joy.dy;s+=joy.dx}
   const len=Math.hypot(f,s);if(len>1){f/=len;s/=len}
-  const sp=(keys.ShiftLeft||keys.ShiftRight)?3.6:2.3,sy=Math.sin(st.yaw),cy=Math.cos(st.yaw);
+  const sp=((keys.ShiftLeft||keys.ShiftRight)?3.6:2.3)*(adminFast?2.5:1)*(ghost?1.3:1),sy=Math.sin(st.yaw),cy=Math.cos(st.yaw);
   const vx=(-sy*f+cy*s)*sp*dt,vz=(-cy*f-sy*s)*sp*dt;
-  if(!blocked(st.x+vx,st.z))st.x+=vx;if(!blocked(st.x,st.z+vz))st.z+=vz;
+  if(ghost){st.x=Math.min(W+3,Math.max(-3,st.x+vx));st.z=Math.min(D+3,Math.max(-3,st.z+vz));st.gy=Math.max(-1.2,Math.min(2.2,(st.gy||0)+((keys.Space?1:0)-(keys.KeyC||keys.ControlLeft?1:0))*2*dt))}
+  else{if(!blocked(st.x+vx,st.z))st.x+=vx;if(!blocked(st.x,st.z+vz))st.z+=vz;}
   if(Math.hypot(vx,vz)>0.001)bob+=dt*8;
 }
 function win(){st.phase='won';if(document.exitPointerLock)document.exitPointerLock();
@@ -2711,14 +2737,14 @@ function win(){st.phase='won';if(document.exitPointerLock)document.exitPointerLo
 
 // ---------- loop ----------
 let lastT=performance.now(),jumpY=0,jumpV=0;
-function jump(){if(st&&st.phase==='play'&&jumpV===0&&Math.abs(jumpY-groundAt(st.x,st.z))<0.01&&!digBusy){jumpV=3.3;tone(220,330,0.08,0.03,'sine')}}
+function jump(){if(ghost)return;if(st&&st.phase==='play'&&jumpV===0&&Math.abs(jumpY-groundAt(st.x,st.z))<0.01&&!digBusy){jumpV=3.3;tone(220,330,0.08,0.03,'sine')}}
 function loop(now){
   const dt=Math.min(0.05,(now-lastT)/1000);lastT=now;
   if(st&&G){
-    if(st.phase==='play'){step(dt);st.t+=dt}
+    if(st.phase==='play'){step(dt);if(!adminFreeze)st.t+=dt}
     {const gr=groundAt(st.x,st.z);if(jumpY>gr+0.0001||jumpV>0){jumpV-=9.8*dt;jumpY+=jumpV*dt;if(jumpY<=gr){jumpY=gr;if(jumpV<-1)tone(90,60,0.08,0.05,'triangle');jumpV=0}}else jumpY=gr}
     $('clock').textContent=fmt(st.t);
-    cam.position.set(st.x,EYE+Math.sin(bob)*0.03-camDip+jumpY,st.z);cam.rotation.set(st.pitch,st.yaw,0);
+    cam.position.set(st.x,EYE+Math.sin(bob)*0.03-camDip+jumpY+(ghost?(st.gy||0):0),st.z);cam.rotation.set(st.pitch,st.yaw,0);
     zoomB+=((zoomT&&st.phase==='ui'?1:0)-zoomB)*Math.min(1,dt*5);
     if(zoomB>0.002){nP.copy(cam.position);nQ.copy(cam.quaternion);const e=zoomB*zoomB*(3-2*zoomB);cam.position.lerpVectors(nP,zP,e);cam.quaternion.copy(nQ).slerp(zQ,e)}
     tickAnims(Math.min(dt,0.05));if(boom)boomTick(now,dt);cam.updateMatrixWorld();if(heldG){heldG.position.y=-0.15-heldRaise*0.3+heldDY+Math.sin(bob*0.5)*0.006;heldG.position.z=-0.32+heldDZ;heldG.rotation.x=(heldG.userData.rx0||0)+heldRX;heldG.visible=zoomB<0.3}
@@ -2744,12 +2770,13 @@ function setup(){buildRoom();hud();updateHeld()}
 function goFull(){if(isTouch)return;try{const el=document.documentElement;if(!document.fullscreenElement&&el.requestFullscreen){const pr=el.requestFullscreen({navigationUI:'hide'});if(pr&&pr.then)pr.then(()=>{try{if(navigator.keyboard&&navigator.keyboard.lock)navigator.keyboard.lock(['KeyW','KeyA','KeyS','KeyD','KeyQ','KeyR','KeyE','KeyF','KeyT','KeyN','Tab','Escape']).catch(()=>{})}catch(_){}}).catch(()=>{})}}catch(_){}}
 addEventListener('beforeunload',e=>{if(st&&['play','ui','cine'].includes(st.phase)){e.preventDefault();e.returnValue='';return ''}});
 addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&st&&st.phase!=='intro'&&['KeyW','KeyS','KeyD','KeyR','KeyQ','KeyF','KeyE','KeyA'].includes(e.code))e.preventDefault()},true);
+$('hadmin').onclick=()=>{fromHome=true;$('intro').classList.remove('show');adminUI()};
 $('go').onclick=()=>{goFull();initAudio();if(ac&&ac.state==='suspended')ac.resume();$('intro').classList.remove('show');if(!isTouch)lockMouse();startCine(()=>{toast(st.f&&Object.keys(st.f).length?'Welcome back to '+ROOMS[st.room].replace(/^The /,'the ')+'.':'The door slams shut behind you…')})};
 $('newg').onclick=()=>{const b=$('newg');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Sure? Progress will be lost (points stay)';return}const k=keepK();st=newGame(st.level||1);Object.assign(st,START[st.room],k);setup();menuLabels();$('go').click()};
 $('worldsg').onclick=()=>{initAudio();worldsUI()};
 $('shopg').onclick=()=>{initAudio();fromHome=true;shopUI()};
 function hasProgress(){return st&&(st.room%3>0||st.t>8||st.inv.length>0||Object.keys(st.f).length>0)}
-function menuLabels(){const pr=hasProgress();$('go').textContent=pr?'▶ Continue':'▶ Play';$('newg').style.display=pr?'':'none';$('newg').textContent='New game (new puzzles)';delete $('newg').dataset.sure;
+function menuLabels(){if($('hadmin'))$('hadmin').style.display=st&&st.admin?'':'none';const pr=hasProgress();$('go').textContent=pr?'▶ Continue':'▶ Play';$('newg').style.display=pr?'':'none';$('newg').textContent='New game (new puzzles)';delete $('newg').dataset.sure;
   $('hcoins').textContent=`🪙 ${st.inf?'∞':(st.pts||0)}`;$('vipl').textContent=st.vipUntil>Date.now()?`⭐ VIP · ${Math.ceil((st.vipUntil-Date.now())/86400000)} more days`:'';
   $('lvl').textContent=`Level ${st.level||1} of 5 · ${LVNAME[(st.level||1)-1]}`;$('hroom').textContent=(pr?'You are in: ':'First room: ')+ROOMS[st.room]+` (${st.room%3+1}/3)`;
   const n=missReady();$('missb').textContent=n?n:'';$('hscore').textContent='Your score: '+(st.score||0);$('hsnd').textContent=soundOn?'🔊':'🔇'}
