@@ -13,6 +13,7 @@
 html,body{margin:0;height:100%;overflow:hidden;background:#140d08;font:16px/1.5 Rubik,Arial,sans-serif;color:var(--ink)}
 canvas{display:block;width:100%;height:100%;touch-action:none;cursor:none}
 #hud{position:fixed;inset:0;pointer-events:none}
+#bbar{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);z-index:5;gap:6px;align-items:center;flex-wrap:wrap;justify-content:center;background:rgba(26,16,8,.88);border:2px solid #8a6a3a;border-radius:12px;padding:8px 10px;max-width:94vw;font:14px Rubik,Arial;color:#efe0c0}#bbar button{font:700 14px Rubik,Arial;background:#5a3a1c;color:#fff3d8;border:1px solid #c9a24a;border-radius:8px;padding:6px 10px;cursor:pointer}#bbar button:hover{background:#7a5228}body:has(#ui.show) #bbar{display:none!important}
 body.ghost #cvig{display:block;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 50%,rgba(120,180,255,.28) 100%)}
 body.cine #hud,body.cine #ui{display:none!important}#cfade{position:fixed;inset:0;background:radial-gradient(circle at 50% 55%,#ffd9a0 0,#c87a30 35%,#1a0c04 100%);opacity:0;pointer-events:none;z-index:60;transition:opacity .5s}#cskip{display:none;position:fixed;bottom:22px;right:24px;z-index:61;color:#e8dcc0;font:600 15px Georgia,serif;opacity:.75;background:rgba(0,0,0,.35);padding:6px 12px;border-radius:8px;cursor:pointer;border:1px solid #8a7040}body.cine #cskip{display:block}#cvig{display:none;position:fixed;inset:0;pointer-events:none;z-index:59;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 45%,rgba(10,30,25,.55) 100%)}body.cine #cvig{display:block}
 .plate{background:linear-gradient(#6e3d1d,#4a2812);color:#f6e7c6;border:2px solid var(--brass);border-radius:10px;box-shadow:0 4px 14px rgba(0,0,0,.45)}
@@ -145,7 +146,7 @@ button:focus-visible{outline:3px solid #ffcf5a;outline-offset:2px}
 </head>
 <body>
 <canvas id="c"></canvas>
-<div id="cvig"></div><div id="cfade"></div><button id="cskip" type="button">Skip ▸ (Space)</button>
+<div id="cvig"></div><div id="bbar" style="display:none"></div><div id="watchl" style="display:none;position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:40;background:rgba(20,30,50,.8);color:#cfe0ff;padding:8px 16px;border-radius:10px;font:700 16px Rubik,Arial"></div><div id="cfade"></div><button id="cskip" type="button">Skip ▸ (Space)</button>
 <div id="hud">
   <div class="panel plate"><p id="room">Room 1</p></div>
   <div id="held" class="plate"></div>
@@ -1286,7 +1287,7 @@ function resetRoom(){const r=st.room,p=st.p;st.rh0=st.hints||0;st.rw0=st.wrong||
 function buildRoom(){
   if(G){scene.remove(G);G.traverse(o=>{if(o.geometry&&!o.geometry.userData.keep)o.geometry.dispose()});OWN.forEach(t=>t.dispose());OWN.clear()}
   G=new THREE.Group();scene.add(G);jumpY=0;jumpV=0;inter=[];solids=[];flames=[];tweens=[];sconces=[];lights=[];spinners=[];swingers=[];machineG=null;clockMat=null;pianoLid=null;
-  [room1,room2,room3,room4,room5,room6,room7,room8,room9,room10,room11,room12,room13,room14,room15][st.room]();
+  [room1,room2,room3,room4,room5,room6,room7,room8,room9,room10,room11,room12,room13,room14,room15,room16][st.room]();
   st.drops.forEach(placeDrop);contactShadows();
   if(st.f['door'+st.room])doorPivot.rotation.y=-1.4;
   G.traverse(o=>{if(o.isMesh){o.castShadow=!o.userData.noShadow;o.receiveShadow=true}});
@@ -2111,10 +2112,11 @@ function hintList5(K){const f=st.f,p=P(),hold='To use an item: hold it in your h
 const DOORITEM=[null,'iron','gold','brasskey','silverkey','bronzekey','shipkey','alchkey','starkey','ankhkey','vaultkey','libkey','operakey','minekey','crownkey'];
 function useDoor(){
   const r=st.room;if(st.f['door'+r])return;
+  if(st.custom){if(st.cr.edit)return toast('This is the exit door. Set its code in ⚙ Room, then try it in ▶ Test play.');const c=String(st.cr.code||'');if(!/^\d{3,6}$/.test(c))return openDoor();return lockUI('The door',`The door has a lock with ${c.length} number wheels.`,c.length,c,openDoor)}
   if(r===0)return lockUI('The tent door','The door has a big four-wheel lock, decorated with stars.',4,P().num.code,openDoor);
   toast(['','The door is locked. It has a big iron keyhole.','The door is locked. The keyhole shines like gold.','The station exit door is locked. The keyhole is brass.','The door is locked. The keyhole is silver-plated.','The door is locked. The keyhole is made of bronze.','The cabin door is locked. An anchor is engraved above the keyhole.','The door is locked. Star symbols are engraved on the lock.','The door is locked. A star is engraved on the lock.','The door is locked. The keyhole is shaped like an ankh.','The door is locked. The lock bears the bank’s emblem.','The door is locked. An open book is engraved on the lock.','The door is locked. The lock has a theatre mask.','The door is locked. The lock has a hammer and a pick.','This is the last door of the mansion. A crown is engraved on the lock.'][r]);
 }
-function openDoor(){const r=st.room;{const m=missDay();m.solved++;const clean=(st.hints||0)===(st.rh0||0)&&(st.wrong||0)===(st.rw0||0)&&st.rbought!==r;if(clean)m.clean++;
+function openDoor(){const r=st.room;if(st.custom){st.f['door'+r]=1;tween(doorPivot.rotation,'y',-1.4,1.2);tone(140,95,1.1,0.12,'sawtooth');st.phase='trans';setTimeout(customDone,1300);return}{const m=missDay();m.solved++;const clean=(st.hints||0)===(st.rh0||0)&&(st.wrong||0)===(st.rw0||0)&&st.rbought!==r;if(clean)m.clean++;
   if(st.rbought!==r&&!st.f['door'+r]){const mins=Math.max(0,(st.t-(st.rt0||0))/60);const gain=100+Math.max(0,Math.round(100-mins*5))+(clean?50:0);st.score=(st.score||0)+gain;st.rooms=(st.rooms||0)+1;lbSubmit()}}if(earn(r+':door'))toast('The door opened! (+10 points)');if(DOORITEM[r])take(DOORITEM[r]);st.f['door'+r]=1;tween(doorPivot.rotation,'y',-1.4,1.2);tone(140,95,1.1,0.12,'sawtooth');st.phase='trans';setTimeout(nextRoom,1500)}
 const START=[{x:3.5,z:5.2,yaw:0,pitch:0},{x:4.6,z:5.2,yaw:0.4,pitch:0},{x:3.5,z:5.1,yaw:0,pitch:0},{x:3.5,z:5.3,yaw:0,pitch:0},{x:2.6,z:5.1,yaw:0,pitch:0},{x:3.0,z:4.2,yaw:0,pitch:0},{x:2.6,z:4.0,yaw:0,pitch:0},{x:3.0,z:5.0,yaw:0,pitch:0},{x:3.5,z:5.0,yaw:0,pitch:0},{x:3.5,z:5.1,yaw:0,pitch:0},{x:3.0,z:5.0,yaw:0,pitch:0},{x:3.5,z:4.6,yaw:0,pitch:0},{x:4.0,z:5.0,yaw:0,pitch:0},{x:3.0,z:5.0,yaw:0,pitch:0},{x:2.2,z:4.6,yaw:0,pitch:0}];
 function nextRoom(){
@@ -2128,6 +2130,7 @@ let dustP=null;function dust(){const N=220,pos=new Float32Array(N*3);for(let i=0
 
 // ---------- hints ----------
 function hintList(){
+  if(st.custom)return customHints();
   if(st.room>=12)return hintList5(st.room);if(st.room>=9)return hintList4(st.room);if(st.room>=6)return hintList3(st.room);if(st.room>=3)return hintList2(st.room);
   const f=st.f,p=P(),hold='To use an item: press its number (1, 2, 3…) or scroll the mouse wheel until it is in your hand, look at the spot and press E.';
   if(st.room===0){
@@ -2196,8 +2199,8 @@ setInterval(vipTick,60000);
 const LVNAME=['The Old Mansion','A Railway Journey','Sea and Stars','Ancient Treasures','The Last Show'];
 function worldsUI(){const ml=Math.max(st.maxLevel||1,st.level||1);const cards=[1,2,3,4,5].map(L=>{const b=LBASE[L]||0;return `<div style="border:2px solid #8a6a3a;border-radius:10px;padding:10px;background:${L===(st.level||1)?'#f6e7c6':'#efe0bd'}"><h3 style="margin:0 0 6px">Level ${L}: ${LVNAME[L-1]}${L<ml?' ✓':''}</h3>
   <div style="display:grid;gap:5px">${[0,1,2].map(r_=>`<button type="button" class="btn alt" data-l="${L}" data-r="${b+r_}" style="padding:6px 8px;font-size:15px">${r_+1}. ${ROOMS[b+r_]}</button>`).join('')}</div></div>`}).join('');
-  fromHome=true;openUI(`<h2>🌍 Worlds</h2><p class="txt">All 15 rooms of the mansion. Click a room to enter it. The puzzles are new every time you enter. (Your points are kept.)</p><div id="wl" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px">${cards}</div><p id="wmsg" class="txt" style="font-weight:800"></p><button class="btn alt" id="wback" type="button">Back to the home screen</button>`,()=>{
-    $('wback').onclick=closeUI;
+  fromHome=true;openUI(`<h2>🌍 Worlds</h2><p class="txt">All 15 rooms of the mansion. Click a room to enter it. The puzzles are new every time you enter. (Your points are kept.)</p><div id="wl" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px">${cards}</div><p id="wmsg" class="txt" style="font-weight:800"></p><button class="btn" id="wcust" type="button" style="background:#2a5a3a;margin-right:6px">🛠 Custom rooms</button><button class="btn alt" id="wback" type="button">Back to the home screen</button>`,()=>{
+    $('wback').onclick=closeUI;$('wcust').onclick=()=>roomsUI();
     $('wl').onclick=e=>{const b=e.target.closest('button');if(!b)return;const L=+b.dataset.l,R_=+b.dataset.r;if(hasProgress()&&b.dataset.sure!=='1'){$('wl').querySelectorAll('button').forEach(x=>delete x.dataset.sure);b.dataset.sure='1';$('wmsg').textContent='Are you sure? Your progress in the current room will be lost. Click the same room again.';return}
       const k=keepK();st=newGame(L);st.room=R_;Object.assign(st,START[R_],k);st.rh0=0;st.rw0=0;st.rt0=0;st.maxLevel=Math.max(st.maxLevel||1,L);fromHome=false;closeUI();setup();st.phase='intro';menuLabels();$('go').click()}},'wide')}
 // ---------- home ----------
@@ -2216,7 +2219,7 @@ function howUI(){fromHome=true;openUI(`<h2>❔ How to play</h2><p class="txt">Fi
   <li><b>B</b>: shop. Every step you solve gives 10 coins, and you can buy an answer (100) or the solution of the whole room (300)</li>
   <li><b>ESC</b>: menu, hints, and back to the home screen</li>
   <li>In the music and telegraph rooms, keep the sound on</li></ul>${closeBtn}`)}
-function goHome(){fromHome=false;closeUI();if(document.exitPointerLock)document.exitPointerLock();st.phase='intro';menuLabels();$('intro').classList.add('show')}
+function goHome(){if(st.custom){exitCustom(false);setup()}if(st.phase==='watch'){stopWatch();return}fromHome=false;closeUI();if(document.exitPointerLock)document.exitPointerLock();st.phase='intro';menuLabels();$('intro').classList.add('show')}
 (function homeBg(){const cv_=$('hbg'),W=1920,H=1080;cv_.width=W;cv_.height=H;const g=cv_.getContext('2d');
   let seed=7;const R=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646};
   const hsh=(x,y)=>{let h=(x*374761393+y*668265263)|0;h=(h^(h>>>13))*1274126177|0;return ((h^(h>>>16))>>>0)/4294967295};
@@ -2594,18 +2597,112 @@ function adminUI(){if(!st.admin)return;const atHome=fromHome;
   <button class="btn ${adminFast?'':'alt'}" id="ad-fast" type="button">⚡ Super speed: ${adminFast?'on':'off'}</button>
   <button class="btn ${adminFreeze?'':'alt'}" id="ad-frz" type="button">⏸ Freeze the timer: ${adminFreeze?'on':'off'}</button>
   <button class="btn ${st.inf?'':'alt'}" id="ad-inf" type="button">🪙 Infinite coins: ${st.inf?'on':'off'}</button>
+  <button class="btn" id="ad-build" type="button" style="background:#2a5a3a">🛠 Room builder</button><button class="btn" id="ad-watch" type="button" style="background:#2a3a6a">👁 Watch players</button>
   <button class="btn alt" id="ad-ans" type="button">🔑 Show the answer now</button>
   <button class="btn alt" id="ad-solve" type="button">🚪 Solve this room</button>
-  </div><h3 style="margin:14px 0 6px">Jump to any room</h3><div id="ad-rooms" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">${ROOMS.map((r,i)=>`<button class="btn alt" type="button" data-r="${i}" style="font-size:13px;padding:6px">${Math.floor(i/3)+1}·${r.replace(/^The /,'')}</button>`).join('')}</div>
-  <p class="txt" style="font-size:13px;opacity:.8;margin-top:10px">Watching other players live and building new rooms need the online server (Firebase). They will be added once it is connected.</p>${closeBtn}`,()=>{
+  </div><h3 style="margin:14px 0 6px">Jump to any room</h3><div id="ad-rooms" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">${ROOMS.slice(0,15).map((r,i)=>`<button class="btn alt" type="button" data-r="${i}" style="font-size:13px;padding:6px">${Math.floor(i/3)+1}·${r.replace(/^The /,'')}</button>`).join('')}</div>
+  <p class="txt" style="font-size:13px;opacity:.8;margin-top:10px">Watching players and sharing rooms online work once the online server (Firebase) is connected. The builder already works on this computer.</p>${closeBtn}`,()=>{
     const re=()=>{closeUI();adminUI()};
     $('ad-ghost').onclick=()=>{if(atHome)return toast('Start a room first.');setGhost(!ghost);re()};
     $('ad-fast').onclick=()=>{adminFast=!adminFast;re()};$('ad-frz').onclick=()=>{adminFreeze=!adminFreeze;re()};
-    $('ad-inf').onclick=()=>{st.inf=!st.inf;hud();re()};
+    $('ad-inf').onclick=()=>{st.inf=!st.inf;hud();re()};$('ad-build').onclick=()=>{closeUI();roomsUI()};$('ad-watch').onclick=()=>{closeUI();watchUI()};
     $('ad-ans').onclick=()=>{if(atHome)return;const l=hintList();note('The answer',`<p class="txt">${l[l.length-1]}</p>`)};
     $('ad-solve').onclick=()=>{if(atHome)return;st.rbought=st.room;closeUI();toast('Room solved (admin).');setTimeout(()=>{if(st.phase==='play')openDoor()},300)};
     $('ad-rooms').onclick=e=>{const b=e.target.closest('button');if(!b)return;const R_=+b.dataset.r,L=Math.floor(R_/3)+1;const k=keepK();st=newGame(L);st.room=R_;Object.assign(st,START[R_],k);st.rh0=0;st.rw0=0;st.rt0=0;fromHome=false;closeUI();$('intro').classList.remove('show');setup();st.phase='play';menuLabels();toast('Admin: '+ROOMS[R_])};
   },'wide')}
+// ---------- custom rooms: builder + play ----------
+let SAVED=null;const CRK='mansion-rooms';
+const WALLS=[['damask','Green damask'],['red','Red wallpaper'],['gilt','Gold wallpaper'],['boards','Wood boards'],['brick','Brick'],['rock','Mine rock'],['sandst','Sandstone'],['tile','Tiles'],['metal','Metal'],['stripes','Circus stripes'],['starw','Night stars']];
+const FLOORS=[['wood','Wood'],['dark','Dark wood'],['stone','Stone'],['sand','Sand']];
+const CAT=[
+ ['armchair','🛋','Armchair','f',it=>armchair(it.x,it.z,it.ry,M.leather||M.velvet)],['roundTable','⚪','Marble table','f',it=>roundTable(it.x,it.z)],['readingTable','🟫','Long table','f',it=>readingTable(it.x,it.z)],
+ ['chartTable','🗺','Chart table','f',it=>chartTable(it.x,it.z)],['lectern','📖','Book stand','f',it=>lectern(it.x,it.z,it.ry)],['globeP','🌍','Globe','f',it=>globeP(it.x,it.z)],['telescope','🔭','Telescope','f',it=>telescope(it.x,it.z,it.ry)],
+ ['barrelP','🛢','Barrel','f',it=>barrelP(it.x,it.z,1)],['cauldron','⚗','Cauldron','f',it=>cauldron(it.x,it.z)],['bench','🪑','Bench','f',it=>bench(it.x,it.z,it.ry)],['crate','📦','Crate','f',it=>crate(it.x,it.z,{w:0,s:0,n:1,r:0},it.ry)],
+ ['mineCart','🛒','Mine cart','f',it=>mineCart(it.x,it.z)],['sarcophagus','⚱','Sarcophagus','f',it=>sarcophagus(it.x,it.z)],['obelisk','🗼','Obelisk','f',it=>obelisk(it.x,it.z)],['musicStand','🎼','Music stand','f',it=>musicStand(it.x,it.z,it.ry)],
+ ['rug','🟥','Rug','f',it=>rug(it.x,it.z,2.0,1.4)],['chandelier','🕯','Chandelier','f',it=>chandelier(it.x,it.z,6)],
+ ['bookshelf','📚','Bookshelf','w',it=>bookshelf(it.side,it.along)],['bigShelf','📚','Big bookcase','w',it=>bigShelf(it.side,it.along)],['desk','🗄','Desk','w',it=>desk(it.side,it.along)],['cabinet','🚪','Cabinet','w',it=>cabinet(it.side,it.along)],
+ ['filingCabinet','🗃','Filing cabinet','w',it=>filingCabinet(it.side,it.along)],['piano','🎹','Piano','w',it=>piano(it.side,it.along)],['gramophone','📯','Gramophone','w',it=>gramophone(it.side,it.along)],['greatClock','🕰','Grandfather clock','w',it=>greatClock(it.side,it.along)],
+ ['displayCase','🏺','Display case','w',it=>displayCase(it.side,it.along)],['sconce','🕯','Wall candle','w',it=>sconce(it.side,it.along,1.9)],['realPic','🖼','Painting','w',it=>realPic(it.side,it.along,1.6,0.8)],['nightWindow','🪟','Night window','w',it=>nightWindow(it.side,it.along,1.6)],
+ ['porthole','⭕','Porthole','w',it=>porthole(it.side,it.along,1.6)],['shipWheel','☸','Ship wheel','w',it=>shipWheel(it.side,it.along,1.5)],
+ ['note','📜','Note with a riddle','w',null],['lockchest','🔒','Locked chest','f',null]];
+const catOf=k=>CAT.find(c=>c[0]===k);
+function loadRooms(){try{return JSON.parse(localStorage.getItem(CRK)||'[]')}catch(e){return []}}
+function saveRooms(a){try{localStorage.setItem(CRK,JSON.stringify(a))}catch(e){}}
+function storeRoom(cr){const a=loadRooms();const c=JSON.parse(JSON.stringify(cr));delete c.edit;const i=a.findIndex(r=>r.id===c.id);if(i>=0)a[i]=c;else a.push(c);saveRooms(a);
+  if(typeof FBDB!=='undefined'&&FBDB&&FBU&&st.admin){FBDB.collection('rooms').doc(c.id).set({name:c.name,data:JSON.stringify(c),by:FBU.uid,at:Date.now()}).catch(()=>{})}}
+function newRoomData(){return {id:'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:'My room',walls:'damask',floor:'wood',w:7,d:6,code:'',hint:'',items:[]}}
+function room16(){const cr=st.cr;W=cr.w;D=cr.d;shell({walls:{all:cr.walls},floor:cr.floor,ceil:'wood'},['N',W/2]);hangLight(W/2,D/2,2.5,0xffd0a0,1.3,true,0x2a1a10);
+  cr.items.forEach((it,i)=>{const n0=G.children.length,i0=inter.length;const c=catOf(it.t);if(!c)return;
+    try{if(it.t==='note'){const nw=wallGrp(it.side,it.along,1.55,0.012);add(new THREE.Mesh(new THREE.PlaneGeometry(0.3,0.38),M.paper),nw).rotation.z=(i%3-1)*0.03;pin(nw,0,0.17,0.01)}
+      else if(it.t==='lockchest'){const ch=seaChest(it.x,it.z,it.ry);if(st.f['ch'+i])ch.lid.rotation.x=-1.2;it._lid=ch.lid}
+      else c[4](it)}catch(e){}
+    const kids=G.children.slice(n0);const wrap=new THREE.Group();G.add(wrap);kids.forEach(k=>wrap.add(k));wrap.userData.ci=i;inter.length=i0;
+    if(it.t==='note')reg(wrap,'A note',()=>{const n=kids[0];look3(n,'A note',`<p class="txt" style="white-space:pre-wrap">${escH(it.text||'(empty note)')}</p>`,0.8)});
+    if(it.t==='lockchest'){const lid=it._lid;delete it._lid;reg(wrap,'Locked chest',()=>{const inside=()=>note('Inside the chest',`<p class="txt" style="white-space:pre-wrap">${escH(it.inside||'It is empty.')}</p>`);if(st.f['ch'+i])return inside();
+      const code=String(it.code||'');if(!/^\d{3,6}$/.test(code)){st.f['ch'+i]=1;tween(lid.rotation,'x',-1.2,1);return setTimeout(inside,600)}
+      lockUI('Locked chest',`A lock with ${code.length} number wheels.`,code.length,code,()=>{st.f['ch'+i]=1;tween(lid.rotation,'x',-1.2,1);tone(400,700,0.3,0.06,'triangle');setTimeout(inside,700)})})}})}
+function customHints(){const cr=st.cr;return [cr.hint||'Read every note in this room. The answers are hidden in them.','Locked chests may hold the next clue. Look at every item.',cr.code?'The door code is '+cr.code+'.':'The door is not locked.']}
+function enterCustom(cr,edit){if(!st.custom)SAVED=st;const k=keepK();st=newGame(1);Object.assign(st,k);st.room=15;st.custom=1;st.cr=JSON.parse(JSON.stringify(cr));st.cr.edit=!!edit;ROOMS[15]=cr.name;
+  W=cr.w;D=cr.d;Object.assign(st,{x:W/2,z:D-0.8,yaw:0,pitch:0});fromHome=false;closeUI();$('intro').classList.remove('show');setup();st.phase='play';document.body.classList.toggle('building',!!edit);bbarDraw();
+  toast(edit?'🛠 Build mode: look at a spot and click “Add item”. R = rotate, G = move here, X = delete, T = edit text.':'Find the way out of “'+cr.name+'”!')}
+function exitCustom(home){if(!st.custom)return;const me=st;st=SAVED||me;SAVED=null;if(ghost)setGhost(false);document.body.classList.remove('building');ROOMS.length=15;if(home!==false){setup();goHome()}}
+function customDone(){const cr=st.cr;toast('🎉 You escaped from “'+cr.name+'”!');tone(500,1000,0.6,0.1,'triangle');setTimeout(()=>exitCustom(),1800)}
+function buildTarget(){ray.setFromCamera(CENTER,cam);const hs=ray.intersectObjects(G.children,true);for(const h of hs){let o=h.object;while(o&&o!==G){if(o.userData&&o.userData.ci!==undefined)return o.userData.ci;o=o.parent}}return -1}
+function placePoint(){ray.setFromCamera(CENTER,cam);const o=ray.ray.origin,d=ray.ray.direction;let p;if(d.y<-0.05){const t=-o.y/d.y;if(t<7)p=o.clone().addScaledVector(d,t)}if(!p)p=o.clone().addScaledVector(new THREE.Vector3(d.x,0,d.z).normalize(),1.6);
+  p.x=Math.min(W-0.5,Math.max(0.5,p.x));p.z=Math.min(D-0.5,Math.max(0.5,p.z));const dd={N:p.z,S:D-p.z,W:p.x,E:W-p.x};const side=Object.keys(dd).sort((a,b)=>dd[a]-dd[b])[0];const along=side==='N'||side==='S'?p.x:p.z;
+  return {x:+p.x.toFixed(2),z:+p.z.toFixed(2),side,along:+Math.min((side==='N'||side==='S'?W:D)-0.6,Math.max(0.6,along)).toFixed(2),ry:+(Math.round((st.yaw+Math.PI)/(Math.PI/4))*(Math.PI/4)).toFixed(3)}}
+function crChanged(){storeRoom(st.cr);buildRoom();bbarDraw()}
+function addItemUI(){const pp=placePoint();openUI(`<h2>Add an item</h2><p class="txt">It appears where you are looking. Wall items go on the nearest wall.</p><div id="catg" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px">${CAT.map(c=>`<button class="btn alt" type="button" data-k="${c[0]}" style="font-size:14px;padding:8px">${c[1]} ${c[2]}${c[3]==='w'?' <small>(wall)</small>':''}</button>`).join('')}</div>${closeBtn}`,()=>{
+  $('catg').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k,c=catOf(k);const it={t:k};if(c[3]==='w'){it.side=pp.side;it.along=pp.along}else{it.x=pp.x;it.z=pp.z;it.ry=pp.ry}st.cr.items.push(it);closeUI();crChanged();if(k==='note'||k==='lockchest')setTimeout(()=>editItemUI(st.cr.items.length-1),200);else toast(c[2]+' added.')}},'wide')}
+function editItemUI(i){const it=st.cr.items[i];if(!it)return;if(it.t==='note')openUI(`<h2>📜 Note</h2><p class="txt">Write a riddle or a clue. Players will read it.</p><textarea id="ntx" maxlength="600" style="width:100%;height:160px;font:16px Georgia,serif;padding:8px;box-sizing:border-box">${escH(it.text||'')}</textarea><button class="btn" id="nsv" type="button">Save</button>${closeBtn}`,()=>{$('nsv').onclick=()=>{it.text=$('ntx').value;closeUI();crChanged();toast('Note saved.')}});
+  else if(it.t==='lockchest')openUI(`<h2>🔒 Locked chest</h2><p class="txt">Choose a code of 3 to 6 digits, and what players find inside (for example the next clue).</p><input id="ccd" maxlength="6" inputmode="numeric" value="${escH(it.code||'')}" placeholder="Code, e.g. 4721" style="font:700 20px Rubik,Arial;padding:8px;width:180px"><textarea id="cin" maxlength="600" placeholder="What is inside?" style="width:100%;height:120px;margin-top:8px;font:16px Georgia,serif;padding:8px;box-sizing:border-box">${escH(it.inside||'')}</textarea><button class="btn" id="csv" type="button">Save</button>${closeBtn}`,()=>{$('csv').onclick=()=>{const c=$('ccd').value.replace(/\D/g,'');if(c&&(c.length<3||c.length>6))return toast('The code needs 3 to 6 digits.');it.code=c;it.inside=$('cin').value;closeUI();crChanged();toast('Chest saved.')}});
+  else toast('This item has no text. R rotates it, G moves it, X deletes it.')}
+function roomSetUI(){const cr=st.cr;openUI(`<h2>⚙ Room settings</h2><div style="display:grid;gap:8px;max-width:420px">
+  <label class="txt">Room name <input id="rsn" maxlength="30" value="${escH(cr.name)}" style="width:100%;font:16px Rubik,Arial;padding:6px"></label>
+  <label class="txt">Walls <select id="rsw" style="font:16px Rubik,Arial;padding:4px">${WALLS.map(([k,n])=>`<option value="${k}"${k===cr.walls?' selected':''}>${n}</option>`).join('')}</select></label>
+  <label class="txt">Floor <select id="rsf" style="font:16px Rubik,Arial;padding:4px">${FLOORS.map(([k,n])=>`<option value="${k}"${k===cr.floor?' selected':''}>${n}</option>`).join('')}</select></label>
+  <label class="txt">Size <select id="rss" style="font:16px Rubik,Arial;padding:4px">${[[6,5,'Small'],[7,6,'Medium'],[9,7,'Big']].map(([w,d,n])=>`<option value="${w}x${d}"${cr.w===w?' selected':''}>${n}</option>`).join('')}</select></label>
+  <label class="txt">Exit door code (3 to 6 digits, empty = not locked) <input id="rsc" maxlength="6" inputmode="numeric" value="${escH(cr.code||'')}" style="width:160px;font:700 18px Rubik,Arial;padding:6px"></label>
+  <label class="txt">Hint for players <input id="rsh" maxlength="160" value="${escH(cr.hint||'')}" style="width:100%;font:16px Rubik,Arial;padding:6px"></label>
+  <button class="btn" id="rsv" type="button">Save</button></div>${closeBtn}`,()=>{$('rsv').onclick=()=>{const c=$('rsc').value.replace(/\D/g,'');if(c&&(c.length<3||c.length>6))return toast('The door code needs 3 to 6 digits.');
+    cr.name=$('rsn').value.trim()||'My room';cr.walls=$('rsw').value;cr.floor=$('rsf').value;const [w,d]=$('rss').value.split('x').map(Number);cr.w=w;cr.d=d;cr.code=c;cr.hint=$('rsh').value;ROOMS[15]=cr.name;
+    cr.items.forEach(it=>{if(it.x!==undefined){it.x=Math.min(w-0.5,it.x);it.z=Math.min(d-0.5,it.z)}else it.along=Math.min((it.side==='N'||it.side==='S'?w:d)-0.6,it.along)});W=w;D=d;st.x=Math.min(st.x,W-0.4);st.z=Math.min(st.z,D-0.4);closeUI();crChanged();hud();toast('Room saved.')}})}
+function bbarDraw(){const b=$('bbar');if(!b)return;if(!(st&&st.custom&&st.cr&&st.cr.edit)){b.style.display='none';return}b.style.display='flex';
+  b.innerHTML=`<b style="color:#f0d890">🛠 ${escH(st.cr.name)}</b><button type="button" data-a="add">➕ Add item</button><button type="button" data-a="set">⚙ Room</button><button type="button" data-a="ghost">👻 Ghost</button><button type="button" data-a="test">▶ Test play</button><button type="button" data-a="exit">💾 Save & exit</button><span style="opacity:.8;font-size:12px">R rotate · G move here · X delete · T edit text</span>`}
+function bbarClick(a){if(!st.custom)return;if(a==='add')addItemUI();if(a==='set')roomSetUI();if(a==='ghost')setGhost(!ghost);if(a==='exit'){storeRoom(st.cr);exitCustom()}
+  if(a==='test'){storeRoom(st.cr);const cr=st.cr;cr.edit=false;st.f={};document.body.classList.remove('building');buildRoom();bbarDraw();hud();Object.assign(st,{x:W/2,z:D-0.8,yaw:0});toast('Test play! Press ESC → “Back to building” to keep editing.')}}
+function rebuildFromTest(){st.cr.edit=true;st.f={};document.body.classList.add('building');buildRoom();bbarDraw();hud()}
+addEventListener('keydown',e=>{if(!st||!st.custom||!st.cr||!st.cr.edit||st.phase!=='play')return;if(e.target&&e.target.tagName==='INPUT')return;const k=e.code;if(!['KeyR','KeyG','KeyX','Delete','KeyT','KeyN'].includes(k))return;e.preventDefault();e.stopImmediatePropagation();
+  if(k==='KeyN')return addItemUI();const i=buildTarget();if(i<0)return toast('Look at an item first.');const it=st.cr.items[i];
+  if(k==='KeyR'){if(it.x!==undefined){it.ry=+(((it.ry||0)+Math.PI/4)%(Math.PI*2)).toFixed(3);crChanged()}else toast('Wall items face the room already.')}
+  if(k==='KeyG'){const pp=placePoint();if(it.x!==undefined){it.x=pp.x;it.z=pp.z}else{it.side=pp.side;it.along=pp.along}crChanged()}
+  if(k==='KeyX'||k==='Delete'){st.cr.items.splice(i,1);crChanged();toast('Deleted.')}
+  if(k==='KeyT')editItemUI(i)},true);
+function roomsUI(){const a=loadRooms();const adm=!!st.admin;fromHome=fromHome||$('intro').classList.contains('show');
+  openUI(`<h2>🛠 Custom rooms</h2><p class="txt">${adm?'Build your own escape rooms: furniture, notes with riddles, locked chests and a locked door.':'Rooms made by the game’s builder.'}</p><div id="crl" style="display:grid;gap:6px">${a.length?a.map(r=>`<div style="display:flex;gap:6px;align-items:center;border:1px solid #8a6a3a;border-radius:8px;padding:6px"><b style="flex:1">${escH(r.name)} <small style="opacity:.7">(${r.items.length} items)</small></b><button class="btn" type="button" data-a="play" data-id="${r.id}">▶ Play</button>${adm?`<button class="btn alt" type="button" data-a="edit" data-id="${r.id}">🛠 Edit</button><button class="btn alt" type="button" data-a="del" data-id="${r.id}">🗑</button>`:''}</div>`).join(''):'<p class="txt">No rooms yet.</p>'}</div>
+  <div id="crc" style="margin-top:8px"></div>${adm?'<button class="btn" id="crnew" type="button" style="margin-top:10px">➕ Build a new room</button>':''}${closeBtn}`,()=>{
+    if($('crnew'))$('crnew').onclick=()=>{const cr=newRoomData();storeRoom(cr);enterCustom(cr,true)};
+    $('crl').onclick=e=>{const b=e.target.closest('button');if(!b)return;const r=loadRooms().find(x=>x.id===b.dataset.id);if(!r)return;
+      if(b.dataset.a==='play')enterCustom(r,false);if(b.dataset.a==='edit')enterCustom(r,true);
+      if(b.dataset.a==='del'){if(b.dataset.sure){saveRooms(loadRooms().filter(x=>x.id!==r.id));if(typeof FBDB!=='undefined'&&FBDB&&FBU)FBDB.collection('rooms').doc(r.id).delete().catch(()=>{});closeUI();roomsUI()}else{b.dataset.sure=1;b.textContent='Sure?'}}};
+    if(typeof FBDB!=='undefined'&&FBDB){FBDB.collection('rooms').orderBy('at','desc').limit(40).get().then(q=>{const loc=new Set(loadRooms().map(r=>r.id));const cl=q.docs.map(d=>d.data()).filter(d=>{try{return !loc.has(JSON.parse(d.data).id)}catch(e){return false}});if(!cl.length||!$('crc'))return;
+      $('crc').innerHTML='<h3>Online rooms</h3>'+cl.map((d,i)=>`<div style="display:flex;gap:6px;align-items:center;padding:4px"><b style="flex:1">${escH(d.name)}</b><button class="btn" type="button" data-i="${i}">▶ Play</button></div>`).join('');$('crc').onclick=e=>{const b=e.target.closest('button');if(!b)return;try{enterCustom(JSON.parse(cl[+b.dataset.i].data),false)}catch(_){}}}).catch(()=>{})}
+  },'wide')}
+// ---------- live: friends' games (Firebase) ----------
+let watchUnsub=null,watchSaved=null,watchTgt=null,liveLast=0,liveStLast=0;
+function liveTick(){if(typeof FBDB==='undefined'||!FBDB||!FBU||!st||st.custom||st.phase!=='play')return;const now=Date.now();if(now-liveLast<1500)return;liveLast=now;const d={name:st.name||'Player',room:st.room,x:+st.x.toFixed(2),z:+st.z.toFixed(2),yaw:+st.yaw.toFixed(3),pitch:+st.pitch.toFixed(3),at:now};
+  if(now-liveStLast>10000){liveStLast=now;d.st=JSON.stringify(st)}FBDB.collection('live').doc(FBU.uid).set(d,{merge:true}).catch(()=>{})}
+setInterval(liveTick,500);
+function watchUI(){if(!st.admin)return;if(typeof FBDB==='undefined'||!FBDB){return note('👁 Watch players','<p class="txt">Watching friends needs the online server (Firebase). Once it is connected, everyone who plays on the site and signs in with Google shows up here, and you can follow them like a ghost.</p>')}
+  openUI('<h2>👁 Players online now</h2><div id="wpl" class="txt">Loading…</div>'+closeBtn,()=>{FBDB.collection('live').where('at','>',Date.now()-30000).get().then(q=>{const ps=q.docs.filter(d=>!FBU||d.id!==FBU.uid).map(d=>({id:d.id,...d.data()}));if(!$('wpl'))return;
+    $('wpl').innerHTML=ps.length?ps.map(p=>`<div style="display:flex;gap:6px;align-items:center;padding:4px"><b style="flex:1">${escH(p.name)} · ${escH(ROOMS[p.room]||'')}</b><button class="btn" type="button" data-id="${p.id}">👁 Watch</button></div>`).join(''):'Nobody else is playing right now.';
+    $('wpl').onclick=e=>{const b=e.target.closest('button');if(b)startWatch(b.dataset.id)}}).catch(()=>{if($('wpl'))$('wpl').textContent='Could not load the list.'})})}
+function startWatch(uid){closeUI();watchSaved=st;let first=true;watchUnsub=FBDB.collection('live').doc(uid).onSnapshot(d=>{const v=d.data();if(!v)return;watchTgt=v;
+    if(v.st&&(first||JSON.parse(v.st).room!==st.room||v.room!==st.room)){try{const s2=JSON.parse(v.st);s2.phase='watch';st=s2;setup();first=false}catch(e){}}
+    if(first&&!v.st)return;$('watchl').style.display='block';$('watchl').textContent=`👁 Watching ${v.name} · ${ROOMS[v.room]||''} · ESC to stop`;if(st.phase!=='watch')st.phase='watch'});}
+function stopWatch(){if(watchUnsub)watchUnsub();watchUnsub=null;watchTgt=null;$('watchl').style.display='none';if(watchSaved){st=watchSaved;watchSaved=null;setup();goHome()}}
+function watchTick(dt){if(!watchTgt||st.phase!=='watch')return;const k=Math.min(1,dt*4);st.x+=(watchTgt.x-st.x)*k;st.z+=(watchTgt.z-st.z)*k;let dy=watchTgt.yaw-st.yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));st.yaw+=dy*k;st.pitch+=(watchTgt.pitch-st.pitch)*k}
+addEventListener('keydown',e=>{if(st&&st.phase==='watch'&&e.code==='Escape'){e.preventDefault();e.stopImmediatePropagation();stopWatch()}},true);
 // ---------- player name + leaderboard ----------
 // LB backend: filled in when a shared server (Firebase) is connected. Until then the board shows only this player.
 const LB={ready:false,submit:null,top:null};
@@ -2638,10 +2735,10 @@ async function fbInit(){if(!FB_CONFIG)return;const V='https://www.gstatic.com/fi
       else fbSave()}catch(e){}
     lbSubmit()})}
 function fbLabel(){const gb=$('gsign');if(!gb)return;gb.textContent=FBU?'👤 '+(FBU.displayName||'Signed in').split(' ')[0]+' · sign out':'Sign in with Google'}
-let fbLast=0;function fbSave(){if(!FBU||!FBDB||!st||st.phase==='boom')return;st.savedAt=Date.now();fbLast=st.savedAt;FBDB.collection('saves').doc(FBU.uid).set({st:JSON.stringify(st),at:st.savedAt}).catch(()=>{})}
+let fbLast=0;function fbSave(){if(!FBU||!FBDB||!st||st.phase==='boom'||st.custom||st.phase==='watch')return;st.savedAt=Date.now();fbLast=st.savedAt;FBDB.collection('saves').doc(FBU.uid).set({st:JSON.stringify(st),at:st.savedAt}).catch(()=>{})}
 setInterval(()=>{if(FBU&&Date.now()-fbLast>20000)fbSave()},5000);
 // ---------- HUD ----------
-function hud(){$('room').textContent=`Level ${st.level||1}/5 · Room ${st.room%3+1}/3 · ${ROOMS[st.room]}`;$('shopb').textContent=`🪙 ${st.inf?'∞':(st.pts||0)} · Shop`;
+function hud(){$('room').textContent=st.custom?`${st.cr.edit?'🛠 Building':'Custom room'} · ${st.cr.name}`:`Level ${st.level||1}/5 · Room ${st.room%3+1}/3 · ${ROOMS[st.room]}`;$('shopb').textContent=`🪙 ${st.inf?'∞':(st.pts||0)} · Shop`;
   $('bar').innerHTML=st.inv.map((id,i)=>`<button type="button" class="slot${st.sel===id?' sel':''}" data-id="${id}" title="${ITEMS[id].n}" aria-label="${ITEMS[id].n}"><img src="${icon(id)}" alt="" width="40" height="40"><i>${i+1}</i></button>`).join('')+`<button type="button" class="slot bagb" data-bag="1" aria-label="Open the bag" title="The bag (I key)">Bag</button>`;
   $('held').textContent=st.sel?`In hand: ${ITEMS[st.sel].n} · E to use · right click to put down · R to bag`:'';$('held').style.display=st.sel?'block':'none'}
 $('bar').onclick=e=>{const b=e.target.closest('button');if(!b||!st||st.phase!=='play')return;if(b.dataset.bag)return invUI();const id=b.dataset.id;select(st.sel===id?null:id)};
@@ -2677,8 +2774,8 @@ function pauseMenu(){
   openUI(`<h2>Game paused</h2><p>${ROOMS[st.room]} · ${fmt(st.t)}</p><div style="display:grid;gap:8px;max-width:320px;margin:0 auto">
   <button class="btn" id="pm-go" type="button">Keep playing</button><button class="btn alt" id="pm-hint" type="button">Get a hint (adds a minute)</button><button class="btn alt" id="pm-shop" type="button">Shop (🪙 ${st.inf?'∞':(st.pts||0)})</button>
   <button class="btn alt" id="pm-snd" type="button">Sound: ${soundOn?'on':'off'}</button><button class="btn alt" id="pm-hq" type="button">Quality: ${HQ?'high':'normal'}</button>
-  ${st.admin?'<button class="btn" id="pm-admin" type="button" style="background:#4a2a6a">🛡 Admin panel</button>':''}<button class="btn alt" id="pm-home" type="button">🏠 Home screen</button><button class="btn alt" id="pm-new" type="button">New game</button></div>`,()=>{
-    $('pm-home').onclick=goHome;if($('pm-admin'))$('pm-admin').onclick=()=>{closeUI();adminUI()};
+  ${st.admin?'<button class="btn" id="pm-admin" type="button" style="background:#4a2a6a">🛡 Admin panel</button>':''}${st.custom&&st.cr&&!st.cr.edit&&st.admin?'<button class="btn" id="pm-build" type="button">🛠 Back to building</button>':''}<button class="btn alt" id="pm-home" type="button">🏠 Home screen</button><button class="btn alt" id="pm-new" type="button">New game</button></div>`,()=>{
+    $('pm-home').onclick=goHome;if($('pm-build'))$('pm-build').onclick=()=>{closeUI();rebuildFromTest()};if($('pm-admin'))$('pm-admin').onclick=()=>{closeUI();adminUI()};
     $('pm-go').onclick=closeUI;$('pm-hint').onclick=hint;$('pm-shop').onclick=shopUI;
     $('pm-snd').onclick=()=>{$('snd').click();$('pm-snd').textContent='Sound: '+(soundOn?'on':'off')};
     $('pm-hq').onclick=()=>{setHQ(!HQ);$('pm-hq').textContent='Quality: '+(HQ?'high':'normal')};
@@ -2741,7 +2838,7 @@ function jump(){if(ghost)return;if(st&&st.phase==='play'&&jumpV===0&&Math.abs(ju
 function loop(now){
   const dt=Math.min(0.05,(now-lastT)/1000);lastT=now;
   if(st&&G){
-    if(st.phase==='play'){step(dt);if(!adminFreeze)st.t+=dt}
+    if(st.phase==='play'){step(dt);if(!adminFreeze)st.t+=dt}if(st.phase==='watch')watchTick(dt);
     {const gr=groundAt(st.x,st.z);if(jumpY>gr+0.0001||jumpV>0){jumpV-=9.8*dt;jumpY+=jumpV*dt;if(jumpY<=gr){jumpY=gr;if(jumpV<-1)tone(90,60,0.08,0.05,'triangle');jumpV=0}}else jumpY=gr}
     $('clock').textContent=fmt(st.t);
     cam.position.set(st.x,EYE+Math.sin(bob)*0.03-camDip+jumpY+(ghost?(st.gy||0):0),st.z);cam.rotation.set(st.pitch,st.yaw,0);
@@ -2770,6 +2867,7 @@ function setup(){buildRoom();hud();updateHeld()}
 function goFull(){if(isTouch)return;try{const el=document.documentElement;if(!document.fullscreenElement&&el.requestFullscreen){const pr=el.requestFullscreen({navigationUI:'hide'});if(pr&&pr.then)pr.then(()=>{try{if(navigator.keyboard&&navigator.keyboard.lock)navigator.keyboard.lock(['KeyW','KeyA','KeyS','KeyD','KeyQ','KeyR','KeyE','KeyF','KeyT','KeyN','Tab','Escape']).catch(()=>{})}catch(_){}}).catch(()=>{})}}catch(_){}}
 addEventListener('beforeunload',e=>{if(st&&['play','ui','cine'].includes(st.phase)){e.preventDefault();e.returnValue='';return ''}});
 addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&st&&st.phase!=='intro'&&['KeyW','KeyS','KeyD','KeyR','KeyQ','KeyF','KeyE','KeyA'].includes(e.code))e.preventDefault()},true);
+$('bbar').onclick=e=>{const b=e.target.closest('button');if(b)bbarClick(b.dataset.a)};
 $('hadmin').onclick=()=>{fromHome=true;$('intro').classList.remove('show');adminUI()};
 $('go').onclick=()=>{goFull();initAudio();if(ac&&ac.state==='suspended')ac.resume();$('intro').classList.remove('show');if(!isTouch)lockMouse();startCine(()=>{toast(st.f&&Object.keys(st.f).length?'Welcome back to '+ROOMS[st.room].replace(/^The /,'the ')+'.':'The door slams shut behind you…')})};
 $('newg').onclick=()=>{const b=$('newg');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Sure? Progress will be lost (points stay)';return}const k=keepK();st=newGame(st.level||1);Object.assign(st,START[st.room],k);setup();menuLabels();$('go').click()};
@@ -2780,7 +2878,7 @@ function menuLabels(){if($('hadmin'))$('hadmin').style.display=st&&st.admin?'':'
   $('hcoins').textContent=`🪙 ${st.inf?'∞':(st.pts||0)}`;$('vipl').textContent=st.vipUntil>Date.now()?`⭐ VIP · ${Math.ceil((st.vipUntil-Date.now())/86400000)} more days`:'';
   $('lvl').textContent=`Level ${st.level||1} of 5 · ${LVNAME[(st.level||1)-1]}`;$('hroom').textContent=(pr?'You are in: ':'First room: ')+ROOMS[st.room]+` (${st.room%3+1}/3)`;
   const n=missReady();$('missb').textContent=n?n:'';$('hscore').textContent='Your score: '+(st.score||0);$('hsnd').textContent=soundOn?'🔊':'🔇'}
-setInterval(()=>{try{if(st&&st.phase!=='boom')localStorage.setItem('mansion-save',JSON.stringify(st))}catch(e){}},3000);
+setInterval(()=>{try{const s_=st&&st.custom?SAVED:(st&&st.phase==='watch'?watchSaved:st);if(s_&&s_.phase!=='boom')localStorage.setItem('mansion-save',JSON.stringify(s_))}catch(e){}},3000);
 $('again').onclick=()=>{const k=keepK(),lv=st.level||1;st=newGame(lv<5?lv+1:1);Object.assign(st,START[st.room],k);setup();$('win').classList.remove('show');menuLabels();$('intro').classList.add('show')};
 function start(data){
   if(!(data&&data.v===6)){try{const ls=JSON.parse(localStorage.getItem('mansion-save')||'null');if(ls&&ls.v===6)data=ls}catch(e){}}
@@ -2790,7 +2888,7 @@ function start(data){
   if(st.phase==='trans'&&st.f['door'+st.room]&&st.room%3<2){st.room++;Object.assign(st,START[st.room])}
   vipTick();const wb=st.phase==='boom';st.phase='intro';setup();if(wb){resetRoom();st.phase='intro'}menuLabels();if(!st.name)setTimeout(()=>nameUI(true),300);if(!window.__fbStarted){window.__fbStarted=1;fbInit()}
 }
-window.claude?.hot?.snapshot?.(()=>st);
+window.claude?.hot?.snapshot?.(()=>st&&st.custom?(SAVED||st):(st&&st.phase==='watch'?(watchSaved||st):st));
 const boot=d=>{Promise.all([document.fonts?document.fonts.ready.catch(()=>0):0,loadTex()]).then(()=>start(d),()=>start(d))};
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
 requestAnimationFrame(loop);
